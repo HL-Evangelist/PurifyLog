@@ -1,0 +1,132 @@
+PurifyLog relational tables (the same in every edition)
+=======================================================
+
+Reference / lab setup
+  manufacturers
+  equipment_categories
+  equipment_models
+  equipment_instances
+  rotor_models
+  equipment_rotor_compatibility
+  separation_techniques
+  column_models
+  column_instances
+  storage_locations
+  media
+  antibiotics
+  host_strains
+  lookup_values
+
+Experimental lineage
+  constructs
+  plates
+  plate_antibiotics
+  expression_batches
+  starter_cultures
+  expression_antibiotics
+  purifications
+  operations
+  pools
+
+Operation-specific data
+  lysis_operations
+  centrifugation_operations
+  qc_operations
+  filtration_operations
+  buffer_exchange_operations
+  fplc_operations
+
+FPLC method / execution provenance
+  imported_files
+  fplc_methods
+  fplc_phases
+  fplc_gradient_segments
+  fplc_run_segments
+  fplc_events
+
+Physical sample inventory
+  physical_samples
+  sample_location_history
+  expression_pellets
+  pool_aliquots
+
+Reporting metadata and history (v0.2.0)
+  reporting_metadata: entity_type + record_id; revision; fields_json; updated_at
+  audit_events: event_at; table_name; record_id; action; old_json; new_json
+
+Added in v0.3.0
+  outcome_definitions: stage; outcome; readout; definition; sort_order; updated_at
+  equipment_instances.last_service_date, equipment_instances.next_service_due
+  column_instances.last_cleaned_date
+  host_strains.genotype
+  EXPERT S2 field definitions: expert_s2.json (not stored in the database)
+
+Added in v0.4.0
+  people: uid; display_name; orcid (unique, check digit verified); google_scholar_id (unique);
+          email; affiliation; ror_id; role; orcid_status; orcid_public_name; orcid_checked_at;
+          share_in_exports; active; notes; created_at; updated_at
+          (CHECK: an ORCID iD or a Google Scholar profile is required)
+  app_settings: key/value (lab_name, institution, institution_ror, export_license,
+          database_uid, anonymisation_salt — the salt is never exported)
+  session_actor: one row; person acting in the current write transaction (cleared before commit)
+  retired_ids: uid; table_name; record_id; local_code; retired_at (persistent IDs of deleted rows)
+  uid (persistent ID, UUID v4; unique; cannot be changed) on constructs, plates, expression_batches,
+          purifications, operations, pools, physical_samples, equipment_instances,
+          column_instances, people
+  host_strains.ncbi_taxonomy_id, host_strains.cellosaurus_id
+  audit_events.actor_person_id
+  reporting fields: constructs addgene_id, sequence_accession; identifier validation (id_type)
+
+Added in v0.4.1
+  chemicals: name; synonyms; chebi_id; pubchem_cid; notes
+
+Added in v0.5.1 (server module; created only by the editions that share a server)
+  accounts: person_id (one account per person); username; password_hash (scrypt); role
+          (admin | member | readonly); active; must_change_password; failed_count; locked_until;
+          last_login_at; created_at; updated_at
+  sessions: token_hash (sha256; the token itself is never stored); account_id; created_at;
+          expires_at; last_seen_at; method (password | orcid | institution); ip
+  auth_events: at; account_id; username; event (sign-in, failure, sign-out, lockout, account
+          changes); method; ip; detail
+
+Added in v0.5.2 (written by the lab module; present in every edition)
+  maintenance_events: equipment_instance_id or column_instance_id (exactly one); kind; done_on;
+          done_by; result; status_after; next_due; notes; created_at
+          (changes are kept in audit_events with the person, like the other records)
+
+Added in v0.5.4 (experiment_report.py; every edition)
+  experiment_reports: purification_id (NULL once the purification is deleted); purification_uid;
+          purification_code; version (1, 2, ...); created_at; author_uid, author_name, author_orcid;
+          authenticated (1 = signed-in account on a shared server); reason (from version 2);
+          app_version; report_format; data_json + data_sha256 (what the report was written from);
+          body_html + body_sha256 (the frozen text); previous_sha256; record_sha256 (covers all of the
+          above); reviewed_by_uid/_name/_orcid, reviewed_at, review_note, review_sha256 (set once).
+          Triggers refuse to change a frozen version, to change a review once made, and to delete.
+
+Added in v0.6.0 (protocols.py; every edition)
+  protocols: uid; name; status (draft, established, retired); version; purpose; reference;
+          steps_json (each step: uid, type, name, defaults = the operation form values it starts
+          from, record = results to record [{kind field|expert|file|custom, key, label}],
+          materials, notes); final_json (what the final product must have); created/updated;
+          created_by_uid/_name
+  purification_plans: uid; purification_id (one plan per purification; deleted with it); mode
+          (protocol or exploratory); protocol_uid/_name/_version/_status (a copy, so editing or
+          deleting the protocol does not change the plan); steps_json (as above, plus
+          custom_results, deviation_note, added_after_commit); final_json; notes; created/updated;
+          created_by_uid/_name. Operations done for a plan step carry plan_step_uid in details.
+
+Added in v0.6.1 (protocols.py; every edition)
+  protocols.change_note: what changed in the working copy, kept until it is fixed as a version.
+  protocol_versions: protocol_uid + version (unique); name and status when fixed; purpose; reference;
+          steps_json; final_json; change_note; fixed_at; fixed_by_uid/_name; content_sha256 (SHA-256 of
+          purpose, reference, steps and final product). Written when the protocol becomes established or
+          is first used by a plan. A trigger refuses any change; another refuses to delete a version a
+          plan used.
+  purification_plans.protocol_sha256: fingerprint of the version the plan followed. Plan steps keep
+          source_uid (the protocol step they came from), so a run saved as the next version is compared
+          step by step.
+  experiment_reports: report_format 2 adds the plan (protocol, version and fingerprint; per planned
+          step: what it was recorded as, changes and why, other results, what is missing).
+
+The reporting fields are defined in reporting.py; EXPERT completeness in expert.py. Completeness is advisory.
+See EXPERT_ALIGNMENT.md for scope and DATA_AND_BACKUPS.md for audit coverage.

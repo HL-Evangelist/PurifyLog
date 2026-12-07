@@ -1,0 +1,1996 @@
+{
+ "source": "EXPERT Supplementary Sheet S2 (1-s2.0-S0021925826024828-mmc2.xlsx), Journal of Biological Chemistry Journal Pre-proof, doi 10.1016/j.jbc.2026.113610",
+ "source_sha256": "d0e1ca39459286a3493d3fde7a51c4c1301e7c56fabf19b9e1d9bc92a9fd1c69",
+ "systems": {
+  "bacterial": {
+   "sheet": "E. coli",
+   "fields": [
+    {
+     "id": "T1",
+     "group": "Target",
+     "label": "Protein name  (designed construct)",
+     "importance_text": "Critical",
+     "importance": "critical",
+     "what": "Protein name according to UniProt naming convention, along with construct boundaries and tags (e.g. Carbonic anhydrase 2; His-CA2(S2-K260)",
+     "format": "text"
+    },
+    {
+     "id": "T2",
+     "group": "Target",
+     "label": "Gene name (HGNC)",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Gene name according to HGNC naming convention (e.g. CA2)",
+     "format": "text"
+    },
+    {
+     "id": "T3",
+     "group": "Target",
+     "label": "Gene species (NCBI)",
+     "importance_text": "Optional",
+     "importance": "optional",
+     "what": "Taxonomy according to NCBI (e.g. Homo sapiens for human and Rattus norvegicus for rat)",
+     "format": "text"
+    },
+    {
+     "id": "T4",
+     "group": "Target",
+     "label": "UniProt ID",
+     "importance_text": "Optional/ highly enabling",
+     "importance": "highly_enabling",
+     "what": "UniProt identifier (e.g. P00918)",
+     "format": "uniprot id"
+    },
+    {
+     "id": "T5",
+     "group": "Target",
+     "label": "Predicted protein localisation",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Intracellular, membrane-bound, secreted, periplasmic",
+     "format": "text"
+    },
+    {
+     "id": "T6",
+     "group": "Target",
+     "label": "PDB iD",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "PDB identifier",
+     "format": "text"
+    },
+    {
+     "id": "T7",
+     "group": "Target",
+     "label": "PTMs",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Mapped post-translational modifications",
+     "format": "text"
+    },
+    {
+     "id": "CX1",
+     "group": "Complex",
+     "label": "Complex ID",
+     "importance_text": "Mandatory for complexes",
+     "importance": "critical_complex",
+     "what": "An id to link different records that belong to the same complex",
+     "format": "id"
+    },
+    {
+     "id": "CX2",
+     "group": "Complex",
+     "label": "Complex name",
+     "importance_text": "Mandatory for complexes",
+     "importance": "critical_complex",
+     "what": "Descriptive name of the complex (e.g. “RNA polymerase II”). All parts of the complex with the same ID must have the same complex name. There can be multiple complexes with different IDs with the same name.",
+     "format": "text"
+    },
+    {
+     "id": "CX3",
+     "group": "Complex",
+     "label": "Complex formation method",
+     "importance_text": "Highly Enabling for Complexes",
+     "importance": "highly_enabling_complex",
+     "what": "Polycistronic construct, or multiple vectors co-expressed together, or components purified separately, etc.",
+     "format": "text"
+    },
+    {
+     "id": "C1",
+     "group": "Construct",
+     "label": "DNA sequence of coding region including Tag sequences and stop codon",
+     "importance_text": "Critical",
+     "importance": "critical",
+     "what": "Nucleotide sequence from start ATG to last coding amino acid and stop codon. Should be the sequence that is used for expression including any DNA codon optimisation.",
+     "format": "sequence"
+    },
+    {
+     "id": "C2",
+     "group": "Construct",
+     "label": "Amino acid sequence including Tag sequences",
+     "importance_text": "Critical",
+     "importance": "critical",
+     "what": "Amino acid sequence from start methionine to last amino acid",
+     "format": "sequence"
+    },
+    {
+     "id": "C3",
+     "group": "Construct",
+     "label": "Nucleotide sequence transcript",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Nucleotide sequence from transcription start nucleotide to last nucleotide transcribed",
+     "format": "sequence"
+    },
+    {
+     "id": "C4",
+     "group": "Construct",
+     "label": "Vector name",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Vector name excluding insert (e.g. pET28b)",
+     "format": "text"
+    },
+    {
+     "id": "C5",
+     "group": "Construct",
+     "label": "Vector sequence",
+     "importance_text": "Critical",
+     "importance": "critical",
+     "what": "Nucleotide sequence of entire expression vector",
+     "format": "sequence"
+    },
+    {
+     "id": "C6",
+     "group": "Construct",
+     "label": "Annotated sequence",
+     "importance_text": "Optional",
+     "importance": "optional",
+     "what": "Vector or insert sequence with annotated features like TSR, UTR, coding region, signal peptides, linkers, tags, etc.",
+     "format": "GenBank or equivalent"
+    },
+    {
+     "id": "E1",
+     "group": "Expression: general",
+     "label": "Host strain or cell line",
+     "importance_text": "Critical",
+     "importance": "critical",
+     "what": "Name of E. coli strain used (e.g. BL21(DE3))",
+     "format": "text"
+    },
+    {
+     "id": "E2",
+     "group": "Expression: general",
+     "label": "Culture medium name or source",
+     "importance_text": "Critical",
+     "importance": "critical",
+     "what": "Name and composition of medium used (e.g. TB)",
+     "format": "buffer"
+    },
+    {
+     "id": "E3",
+     "group": "Expression: general",
+     "label": "Culture volume",
+     "importance_text": "Critical",
+     "importance": "critical",
+     "what": "ml to L",
+     "format": "numeric value and units"
+    },
+    {
+     "id": "E4",
+     "group": "Expression: general",
+     "label": "Culture conditions - temperature post-induction",
+     "importance_text": "Critical",
+     "importance": "critical",
+     "what": "Temperature used post-induction (e.g. 18°C)",
+     "format": "numeric value"
+    },
+    {
+     "id": "E5",
+     "group": "Expression: general",
+     "label": "Culture conditions-additives",
+     "importance_text": "Optional",
+     "importance": "optional",
+     "what": "Any additional co-factors or chaperones required for expressing and purifying the protein",
+     "format": "text"
+    },
+    {
+     "id": "E6",
+     "group": "Expression: general",
+     "label": "Culture conditions - rpm",
+     "importance_text": "Critical",
+     "importance": "critical",
+     "what": "Shaker frequency used during growth, rounds per minute",
+     "format": "numeric value and units"
+    },
+    {
+     "id": "E7",
+     "group": "Expression: general",
+     "label": "Culture conditions - type of growth container",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Type and volume of growth container, (e.g. 1 ml 96-well block)",
+     "format": "text"
+    },
+    {
+     "id": "E8",
+     "group": "Expression: general",
+     "label": "Growth time",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Hours to days",
+     "format": "numeric value  and units"
+    },
+    {
+     "id": "E9",
+     "group": "Expression: general",
+     "label": "Pellet weight",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Wet weight of pellet in g",
+     "format": "numeric value"
+    },
+    {
+     "id": "E10",
+     "group": "Expression: general",
+     "label": "Lysis method",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "How cells were lysed for example detergents and freeze-thaw, sonication, high-pressure lysis and volume in ml",
+     "format": "text"
+    },
+    {
+     "id": "E11",
+     "group": "Expression: general",
+     "label": "Lysis buffer",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Basic components in buffer system - outlined for standardised format in separate tab",
+     "format": "buffer"
+    },
+    {
+     "id": "E12",
+     "group": "Expression: general",
+     "label": "Total expression determination method",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Experimental procedure used to obtain the value in field E13 (e.g. manual categorisation based on the band thickness on the SDS-PAGE gel)",
+     "format": "text"
+    },
+    {
+     "id": "E13",
+     "group": "Expression: general",
+     "label": "Total expression - is the protein expressed and soluble?",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "How much total protein was produced after clarification of a cell lysate after lysis. Estimate: high, medium, low, none",
+     "format": "text"
+    },
+    {
+     "id": "EB1",
+     "group": "Expression: bacterial",
+     "label": "Culture conditions - temperature pre-induction",
+     "importance_text": "Critical",
+     "importance": "critical",
+     "what": "Temperature used pre-induction (e.g. 37°C)",
+     "format": "numeric value"
+    },
+    {
+     "id": "EB2",
+     "group": "Expression: bacterial",
+     "label": "OD600 at induction",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "e.g. OD600 = 1.0",
+     "format": "numeric value"
+    },
+    {
+     "id": "EB3",
+     "group": "Expression: bacterial",
+     "label": "Culture conditions -  induction method",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "How is recombinant expression induced IPTG or autoinduction? What concentration of IPTG is used?",
+     "format": "text"
+    },
+    {
+     "id": "P1",
+     "group": "Purification",
+     "label": "First-step purification method",
+     "importance_text": "Critical",
+     "importance": "critical",
+     "what": "Type of purification (e.g. Ni-NTA)",
+     "format": "text"
+    },
+    {
+     "id": "P2",
+     "group": "Purification",
+     "label": "First-step purification buffer",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Basic components in buffer system - outlined in separate tab for standardised format",
+     "format": "buffer"
+    },
+    {
+     "id": "P3",
+     "group": "Purification",
+     "label": "First-step purification binary outcome determination method",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Experimental procedure used to obtain the value in field P4 (e.g. manual categorisation based on the band thickness on the SDS-PAGE gel)",
+     "format": "text"
+    },
+    {
+     "id": "P4",
+     "group": "Purification",
+     "label": "First-step binary purification outcome - purified or not?",
+     "importance_text": "Critical",
+     "importance": "critical",
+     "what": "Has the protein been purified?",
+     "format": "yes/no"
+    },
+    {
+     "id": "P5",
+     "group": "Purification",
+     "label": "First-step purification protein is at right size?",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Yes or no",
+     "format": "yes/no"
+    },
+    {
+     "id": "P6",
+     "group": "Purification",
+     "label": "First-step purification yield determination method",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Experimental procedure used to obtain the value in field P7 (e.g. densitometry estimate with an image analysis software, based on the band thickness on the SDS-PAGE gel, or densitometry method used, etc.)",
+     "format": "text"
+    },
+    {
+     "id": "P7",
+     "group": "Purification",
+     "label": "First-step purification yield",
+     "importance_text": "Critical",
+     "importance": "critical",
+     "what": "Yield translated to mg/L protein purified from litre of media during expression",
+     "format": "numeric value  and units"
+    },
+    {
+     "id": "P8",
+     "group": "Purification",
+     "label": "Second-step purification method",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Type of purification (e.g. SEC)",
+     "format": "text"
+    },
+    {
+     "id": "P9",
+     "group": "Purification",
+     "label": "Second-step purification yield determination method",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Experimental procedure used to obtain the value in field P10 (e.g. densitometry estimate with an image analysis model based on the band thickness on the SDS-PAGE gel, or densitometry method used, etc.)",
+     "format": "text"
+    },
+    {
+     "id": "P10",
+     "group": "Purification",
+     "label": "Second-step purification yield",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Yield translated to mg/L protein purified per g of cells",
+     "format": "numeric value  and units"
+    },
+    {
+     "id": "P11",
+     "group": "Purification",
+     "label": "Third-step purification method",
+     "importance_text": "Optional",
+     "importance": "optional",
+     "what": "Type of purification (e.g. IEX)",
+     "format": "text"
+    },
+    {
+     "id": "P12",
+     "group": "Purification",
+     "label": "Third-step purification yield determination method",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Experimental procedure used to obtain the value in field P13 (e.g. densitometry estimate with an image analysis model based on the band thickness on the SDS-PAGE gel, or densitometry method used, etc.)",
+     "format": "text"
+    },
+    {
+     "id": "P13",
+     "group": "Purification",
+     "label": "Third-step purification yield",
+     "importance_text": "Optional",
+     "importance": "optional",
+     "what": "Yield translated to mg/L protein purified per g of cells",
+     "format": "numeric value  and units"
+    },
+    {
+     "id": "P14",
+     "group": "Purification",
+     "label": "Tag removal step",
+     "importance_text": "Optional",
+     "importance": "optional",
+     "what": "e.g. treatment with TEV protease",
+     "format": "text"
+    },
+    {
+     "id": "P15",
+     "group": "Purification",
+     "label": "Final protein buffer",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Basic components in buffer system - outlined below for standardised format",
+     "format": "buffer"
+    },
+    {
+     "id": "Q1",
+     "group": "Quality check",
+     "label": "Final batch - purity",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "How pure is the protein as determined by SDS-PAGE - need to comment which purification step purity has been assessed after",
+     "format": "percentage"
+    },
+    {
+     "id": "Q2",
+     "group": "Quality check",
+     "label": "Final batch - aggregation status",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Monodisperse, broad, multimeric or aggregated",
+     "format": "text"
+    },
+    {
+     "id": "Q3",
+     "group": "Quality check",
+     "label": "Final batch - stability / thermal unfolding",
+     "importance_text": "Optional",
+     "importance": "optional",
+     "what": "Thermal unfolding as assessed by DSF or TSA (°C)",
+     "format": "text"
+    },
+    {
+     "id": "Q4",
+     "group": "Quality check",
+     "label": "Final batch - identity and-or size verified by mass-spec",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Has size of protein been confirmed by mass spec?",
+     "format": "yes/no"
+    },
+    {
+     "id": "O1",
+     "group": "Other",
+     "label": "Other comments",
+     "importance_text": "Optional",
+     "importance": "optional",
+     "what": "Any other information deemed useful to supplement the deposition",
+     "format": "text"
+    },
+    {
+     "id": "O2",
+     "group": "Other",
+     "label": "Data record completeness score",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Score between 1 and 10, 1 being the least complete and 10 being the most complete score. Assigned collaboratively by the deposition author and the data curator.",
+     "format": "1 to 10"
+    }
+   ]
+  },
+  "insect": {
+   "sheet": "Insect cells",
+   "fields": [
+    {
+     "id": "T1",
+     "group": "Target",
+     "label": "Protein name  (designed construct)",
+     "importance_text": "Critical",
+     "importance": "critical",
+     "what": "Protein name according to UniProt naming convention, along with construct boundaries and tags (e.g. Carbonic anhydrase 2; His-CA2(S2-K260)",
+     "format": "text"
+    },
+    {
+     "id": "T2",
+     "group": "Target",
+     "label": "Gene name (HGNC)",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Gene name according to HGNC naming convention (e.g. CA2)",
+     "format": "text"
+    },
+    {
+     "id": "T3",
+     "group": "Target",
+     "label": "Gene species (NCBI)",
+     "importance_text": "Optional",
+     "importance": "optional",
+     "what": "Taxonomy according to NCBI (e.g. Homo sapiens for human and Rattus norvegicus for rat)",
+     "format": "text"
+    },
+    {
+     "id": "T4",
+     "group": "Target",
+     "label": "UniProt ID",
+     "importance_text": "Optional",
+     "importance": "optional",
+     "what": "UniProt identifier (e.g. P00918)",
+     "format": "uniprot id"
+    },
+    {
+     "id": "T5",
+     "group": "Target",
+     "label": "Predicted protein localisation",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Intracellular, membrane-bound, secreted, periplasmic",
+     "format": "text"
+    },
+    {
+     "id": "T6",
+     "group": "Target",
+     "label": "PDB ID",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "PDB identifier",
+     "format": "text"
+    },
+    {
+     "id": "T7",
+     "group": "Target",
+     "label": "PTMs",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Mapped post-translational modifications",
+     "format": "text"
+    },
+    {
+     "id": "CX1",
+     "group": "Complex",
+     "label": "Complex ID",
+     "importance_text": "Mandatory for complexes",
+     "importance": "critical_complex",
+     "what": "An id to link different records that belong to the same complex",
+     "format": "id"
+    },
+    {
+     "id": "CX2",
+     "group": "Complex",
+     "label": "Complex name",
+     "importance_text": "Mandatory for complexes",
+     "importance": "critical_complex",
+     "what": "Descriptive name of the complex (e.g. “RNA polymerase II”). All parts of the complex with the same ID must have the same complex name. There can be multiple complexes with different IDs with the same name.",
+     "format": "text"
+    },
+    {
+     "id": "CX3",
+     "group": "Complex",
+     "label": "Complex formation method",
+     "importance_text": "Highly Enabling for Complexes",
+     "importance": "highly_enabling_complex",
+     "what": "Polycistronic construct, or multiple vectors co-expressed together, or components purified separately, etc.",
+     "format": "text"
+    },
+    {
+     "id": "C1",
+     "group": "Construct",
+     "label": "DNA sequence of coding region including Tag sequences and stop codon",
+     "importance_text": "Critical",
+     "importance": "critical",
+     "what": "Nucleotide sequence from start ATG to last coding amino acid and stop codon. Should be the sequence that is used for expression including any DNA codon optimisation.",
+     "format": "sequence"
+    },
+    {
+     "id": "C2",
+     "group": "Construct",
+     "label": "Amino acid sequence including Tag sequences",
+     "importance_text": "Critical",
+     "importance": "critical",
+     "what": "Amino acid sequence from start methionine to last amino acid",
+     "format": "sequence"
+    },
+    {
+     "id": "C3",
+     "group": "Construct",
+     "label": "Nucleotide sequence transcript",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Nucleotide sequence from transcription start nucleotide to last nucleotide transcribed",
+     "format": "sequence"
+    },
+    {
+     "id": "C4",
+     "group": "Construct",
+     "label": "Vector name",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Vector name excluding insert (e.g. pFastBac)",
+     "format": "text"
+    },
+    {
+     "id": "C5",
+     "group": "Construct",
+     "label": "Vector sequence",
+     "importance_text": "Critical",
+     "importance": "critical",
+     "what": "Nucleotide sequence of entire expression vector",
+     "format": "sequence"
+    },
+    {
+     "id": "C6",
+     "group": "Construct",
+     "label": "Annotated sequence",
+     "importance_text": "Optional",
+     "importance": "optional",
+     "what": "Vector or insert sequence with annotated features like TSR, UTR, coding region, signal peptides, linkers, tags, etc.",
+     "format": "GenBank or equivalent"
+    },
+    {
+     "id": "E1",
+     "group": "Expression: general",
+     "label": "Host strain or cell line",
+     "importance_text": "Critical",
+     "importance": "critical",
+     "what": "Name of insect cell strain used (e.g. Sf9)",
+     "format": "text"
+    },
+    {
+     "id": "E2",
+     "group": "Expression: general",
+     "label": "Culture medium name or source",
+     "importance_text": "Critical",
+     "importance": "critical",
+     "what": "Name and composition of medium used (e.g. Sf-900 II)",
+     "format": "buffer"
+    },
+    {
+     "id": "E3",
+     "group": "Expression: general",
+     "label": "Culture volume",
+     "importance_text": "Critical",
+     "importance": "critical",
+     "what": "ml to L",
+     "format": "numeric value and units"
+    },
+    {
+     "id": "E4",
+     "group": "Expression: general",
+     "label": "Culture conditions - temperature post-infection",
+     "importance_text": "Critical",
+     "importance": "critical",
+     "what": "Temperature used (e.g. 27°C)",
+     "format": "numeric value"
+    },
+    {
+     "id": "E5",
+     "group": "Expression: general",
+     "label": "Culture conditions-additives",
+     "importance_text": "Optional",
+     "importance": "optional",
+     "what": "Any additional co-factors or chaperones required for expressing and purifying the protein",
+     "format": "text"
+    },
+    {
+     "id": "E6",
+     "group": "Expression: general",
+     "label": "Culture conditions - rpm",
+     "importance_text": "Critical",
+     "importance": "critical",
+     "what": "Shaker frequency used during growth, rounds per minute",
+     "format": "numeric value and units"
+    },
+    {
+     "id": "E7",
+     "group": "Expression: general",
+     "label": "Culture conditions - type of growth vessel",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Type and volume of growth container, (e.g. 3 ml 24-well block)",
+     "format": "text"
+    },
+    {
+     "id": "E8",
+     "group": "Expression: general",
+     "label": "Growth time",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Hours to days",
+     "format": "numeric value  and units"
+    },
+    {
+     "id": "E9",
+     "group": "Expression: general",
+     "label": "Pellet weight",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Wet weight of pellet in g",
+     "format": "numeric value"
+    },
+    {
+     "id": "E10",
+     "group": "Expression: general",
+     "label": "Lysis method",
+     "importance_text": "Optional",
+     "importance": "optional",
+     "what": "How cells were lysed for example detergents and freeze-thaw, sonication, high-pressure lysis and volume in ml",
+     "format": "text"
+    },
+    {
+     "id": "E11",
+     "group": "Expression: general",
+     "label": "Lysis buffer",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Basic components in buffer system - outlined for standardised format in separate tab",
+     "format": "buffer"
+    },
+    {
+     "id": "E12",
+     "group": "Expression: general",
+     "label": "Total expression determination method",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Experimental procedure used to obtain the value in field E13 (e.g. manual categorisation based on the band thickness on the SDS-PAGE gel)",
+     "format": "text"
+    },
+    {
+     "id": "E13",
+     "group": "Expression: general",
+     "label": "Total expression - is the protein expressed and soluble?",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "How much total protein was produced after clarification of a cell lysate after lysis. Estimate: high, medium, low, none",
+     "format": "text"
+    },
+    {
+     "id": "EI1",
+     "group": "Expression: insect cells",
+     "label": "Culture conditions transfection method",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "DNA:transfection reagent ratio and the reagent used. (e.g. 1 part DNA:3 parts transfection reagent)",
+     "format": "text"
+    },
+    {
+     "id": "EI2",
+     "group": "Expression: insect cells",
+     "label": "Virus generation",
+     "importance_text": "Optional",
+     "importance": "optional",
+     "what": "Similar to transfection and specify which passage is used (P0, P1, P2 etc.) and volume (ml to L)",
+     "format": "text"
+    },
+    {
+     "id": "EI3",
+     "group": "Expression: insect cells",
+     "label": "Culture conditions - infection method",
+     "importance_text": "Optional",
+     "importance": "optional",
+     "what": "What is the multiplicity of infection (MOI)?",
+     "format": "numeric value"
+    },
+    {
+     "id": "EI4",
+     "group": "Expression: insect cells",
+     "label": "Cell density at infection or transfection",
+     "importance_text": "Optional",
+     "importance": "optional",
+     "what": "Density of cells when protein production is induced. Number of cells per ml culture volume.",
+     "format": "numeric value  and units"
+    },
+    {
+     "id": "P1",
+     "group": "Purification",
+     "label": "First-step purification method",
+     "importance_text": "Critical",
+     "importance": "critical",
+     "what": "Type of purification (e.g. Ni-NTA)",
+     "format": "text"
+    },
+    {
+     "id": "P2",
+     "group": "Purification",
+     "label": "First-step purification buffer",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Basic components in buffer system - outlined in separate tab for standardised format",
+     "format": "buffer"
+    },
+    {
+     "id": "P3",
+     "group": "Purification",
+     "label": "First-step purification binary outcome determination method",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Experimental procedure used to obtain the value in field P4 (e.g. manual categorisation based on the band thickness on the SDS-PAGE gel)",
+     "format": "text"
+    },
+    {
+     "id": "P4",
+     "group": "Purification",
+     "label": "First-step binary purification outcome - purified or not?",
+     "importance_text": "Critical",
+     "importance": "critical",
+     "what": "Has the protein been purified?",
+     "format": "yes/no"
+    },
+    {
+     "id": "P5",
+     "group": "Purification",
+     "label": "First-step purification protein is at right size?",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Yes or no",
+     "format": "yes/no"
+    },
+    {
+     "id": "P6",
+     "group": "Purification",
+     "label": "First-step purification yield determination method",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Experimental procedure used to obtain the value in field P7 (e.g. densitometry estimate with an image analysis software, based on the band thickness on the SDS-PAGE gel, or densitometry method used, etc.)",
+     "format": "text"
+    },
+    {
+     "id": "P7",
+     "group": "Purification",
+     "label": "First-step purification yield",
+     "importance_text": "Critical",
+     "importance": "critical",
+     "what": "Yield translated to mg/L protein purified from litre of media during expression",
+     "format": "numeric value  and units"
+    },
+    {
+     "id": "P8",
+     "group": "Purification",
+     "label": "Second-step purification method",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Type of purification (e.g. SEC)",
+     "format": "text"
+    },
+    {
+     "id": "P9",
+     "group": "Purification",
+     "label": "Second-step purification yield determination method",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Experimental procedure used to obtain the value in field P10 (e.g. densitometry estimate with an image analysis model based on the band thickness on the SDS-PAGE gel, or densitometry method used, etc.)",
+     "format": "text"
+    },
+    {
+     "id": "P10",
+     "group": "Purification",
+     "label": "Second-step purification yield",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Yield translated to mg/L protein purified per g of cells",
+     "format": "numeric value  and units"
+    },
+    {
+     "id": "P11",
+     "group": "Purification",
+     "label": "Third-step purification method",
+     "importance_text": "Optional",
+     "importance": "optional",
+     "what": "Type of purification (e.g. IEX)",
+     "format": "text"
+    },
+    {
+     "id": "P12",
+     "group": "Purification",
+     "label": "Third-step purification yield determination method",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Experimental procedure used to obtain the value in field P13 (e.g. densitometry estimate with an image analysis model based on the band thickness on the SDS-PAGE gel, or densitometry method used, etc.)",
+     "format": "text"
+    },
+    {
+     "id": "P13",
+     "group": "Purification",
+     "label": "Third-step purification yield",
+     "importance_text": "Optional",
+     "importance": "optional",
+     "what": "Yield translated to mg/L protein purified per g of cells",
+     "format": "numeric value  and units"
+    },
+    {
+     "id": "P14",
+     "group": "Purification",
+     "label": "Tag removal step",
+     "importance_text": "Optional",
+     "importance": "optional",
+     "what": "e.g. treatment with TEV protease",
+     "format": "text"
+    },
+    {
+     "id": "P15",
+     "group": "Purification",
+     "label": "Final protein buffer",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Basic components in buffer system - outlined below for standardised format",
+     "format": "buffer"
+    },
+    {
+     "id": "Q1",
+     "group": "Quality check",
+     "label": "Final batch - purity",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "How pure is the protein as determined by SDS-PAGE - need to comment which purification step purity has been assessed after",
+     "format": "percentage"
+    },
+    {
+     "id": "Q2",
+     "group": "Quality check",
+     "label": "Final batch - aggregation status",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Monodisperse, broad, multimeric or aggregated",
+     "format": "text"
+    },
+    {
+     "id": "Q3",
+     "group": "Quality check",
+     "label": "Final batch - stability / thermal unfolding",
+     "importance_text": "Optional",
+     "importance": "optional",
+     "what": "Thermal unfolding as assessed by DSF or TSA (°C)",
+     "format": "text"
+    },
+    {
+     "id": "Q4",
+     "group": "Quality check",
+     "label": "Final batch - identity and-or size verified by mass-spec",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Has size of protein been confirmed by mass spec?",
+     "format": "yes/no"
+    },
+    {
+     "id": "O1",
+     "group": "Other",
+     "label": "Other comments",
+     "importance_text": "Optional",
+     "importance": "optional",
+     "what": "Any other information deemed useful to supplement the deposition",
+     "format": "text"
+    },
+    {
+     "id": "O2",
+     "group": "Other",
+     "label": "Data record completeness score",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Score between 1 and 10, 1 being the least complete and 10 being the most complete score. Assigned collaboratively by the deposition author and the data curator.",
+     "format": "1 to 10"
+    }
+   ]
+  },
+  "mammalian": {
+   "sheet": "Mammalian cells",
+   "fields": [
+    {
+     "id": "T1",
+     "group": "Target",
+     "label": "Protein name  (designed construct)",
+     "importance_text": "Critical",
+     "importance": "critical",
+     "what": "Protein name according to UniProt naming convention, along with construct boundaries and tags (e.g. Carbonic anhydrase 2; His-CA2(S2-K260)",
+     "format": "text"
+    },
+    {
+     "id": "T2",
+     "group": "Target",
+     "label": "Gene name (HGNC)",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Gene name according to HGNC naming convention (e.g. CA2)",
+     "format": "text"
+    },
+    {
+     "id": "T3",
+     "group": "Target",
+     "label": "Gene species (NCBI)",
+     "importance_text": "Optional",
+     "importance": "optional",
+     "what": "Taxonomy according to NCBI (e.g. Homo sapiens for human and Rattus norvegicus for rat)",
+     "format": "text"
+    },
+    {
+     "id": "T4",
+     "group": "Target",
+     "label": "UniProt ID",
+     "importance_text": "Optional",
+     "importance": "optional",
+     "what": "UniProt identifier (e.g. P00918)",
+     "format": "uniprot id"
+    },
+    {
+     "id": "T5",
+     "group": "Target",
+     "label": "Predicted protein localisation",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Intracellular, membrane-bound, secreted, periplasmic",
+     "format": "text"
+    },
+    {
+     "id": "T6",
+     "group": "Target",
+     "label": "PDB ID",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "PDB identifier",
+     "format": "text"
+    },
+    {
+     "id": "T7",
+     "group": "Target",
+     "label": "PTMs",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Mapped post-translational modifications",
+     "format": "text"
+    },
+    {
+     "id": "CX1",
+     "group": "Complex",
+     "label": "Complex ID",
+     "importance_text": "Mandatory for complexes",
+     "importance": "critical_complex",
+     "what": "An id to link different records that belong to the same complex",
+     "format": "id"
+    },
+    {
+     "id": "CX2",
+     "group": "Complex",
+     "label": "Complex name",
+     "importance_text": "Mandatory for complexes",
+     "importance": "critical_complex",
+     "what": "Descriptive name of the complex (e.g. “RNA polymerase II”). All parts of the complex with the same ID must have the same complex name. There can be multiple complexes with different IDs with the same name.",
+     "format": "text"
+    },
+    {
+     "id": "CX3",
+     "group": "Complex",
+     "label": "Complex formation method",
+     "importance_text": "Highly Enabling for Complexes",
+     "importance": "highly_enabling_complex",
+     "what": "Polycistronic construct, or multiple vectors co-expressed together, or components purified separately, etc.",
+     "format": "text"
+    },
+    {
+     "id": "C1",
+     "group": "Construct",
+     "label": "DNA sequence of coding region including Tag sequences and stop codon",
+     "importance_text": "Critical",
+     "importance": "critical",
+     "what": "Nucleotide sequence from start ATG to last coding amino acid and stop codon. Should be the sequence that is used for expression including any DNA codon optimisation.",
+     "format": "sequence"
+    },
+    {
+     "id": "C2",
+     "group": "Construct",
+     "label": "Amino acid sequence including Tag sequences",
+     "importance_text": "Critical",
+     "importance": "critical",
+     "what": "Amino acid sequence from start methionine to last amino acid",
+     "format": "sequence"
+    },
+    {
+     "id": "C3",
+     "group": "Construct",
+     "label": "Nucleotide sequence transcript",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Nucleotide sequence from transcription start nucleotide to last nucleotide transcribed",
+     "format": "sequence"
+    },
+    {
+     "id": "C4",
+     "group": "Construct",
+     "label": "Vector name",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Vector name excluding insert (e.g. pcDNA3.4 )",
+     "format": "text"
+    },
+    {
+     "id": "C5",
+     "group": "Construct",
+     "label": "Vector sequence",
+     "importance_text": "Critical",
+     "importance": "critical",
+     "what": "Nucleotide sequence of entire expression vector",
+     "format": "sequence"
+    },
+    {
+     "id": "C6",
+     "group": "Construct",
+     "label": "Annotated sequence",
+     "importance_text": "Optional",
+     "importance": "optional",
+     "what": "Vector or insert sequence with annotated features like TSR, UTR, coding region, signal peptides, linkers, tags, etc.",
+     "format": "GenBank or equivalent"
+    },
+    {
+     "id": "E1",
+     "group": "Expression: general",
+     "label": "Host strain or cell line",
+     "importance_text": "Critical",
+     "importance": "critical",
+     "what": "Name of mammalian strain used (e.g. HEK293)",
+     "format": "text"
+    },
+    {
+     "id": "E2",
+     "group": "Expression: general",
+     "label": "Culture medium name or source",
+     "importance_text": "Critical",
+     "importance": "critical",
+     "what": "Name and composition of medium used (e.g. Freestyle)",
+     "format": "buffer"
+    },
+    {
+     "id": "E3",
+     "group": "Expression: general",
+     "label": "Culture volume",
+     "importance_text": "Critical",
+     "importance": "critical",
+     "what": "ml to L",
+     "format": "numeric value and units"
+    },
+    {
+     "id": "E4",
+     "group": "Expression: general",
+     "label": "Culture conditions - temperature post-transfection",
+     "importance_text": "Critical",
+     "importance": "critical",
+     "what": "Temperature used (e.g. 37°C)",
+     "format": "numeric value"
+    },
+    {
+     "id": "E5",
+     "group": "Expression: general",
+     "label": "Culture conditions-additives",
+     "importance_text": "Optional",
+     "importance": "optional",
+     "what": "Any additional co-factors or chaperones required for expressing and purifying the protein",
+     "format": "text"
+    },
+    {
+     "id": "E6",
+     "group": "Expression: general",
+     "label": "Culture conditions - rpm",
+     "importance_text": "Critical",
+     "importance": "critical",
+     "what": "Shaker frequency used during growth, rounds per minute",
+     "format": "numeric value and units"
+    },
+    {
+     "id": "E7",
+     "group": "Expression: general",
+     "label": "Culture conditions - type of growth container",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Type and volume of growth container, (e.g. 3 ml 24-well block)",
+     "format": "text"
+    },
+    {
+     "id": "E8",
+     "group": "Expression: general",
+     "label": "Growth time",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Hours to days",
+     "format": "numeric value  and units"
+    },
+    {
+     "id": "E9",
+     "group": "Expression: general",
+     "label": "Pellet weight",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Wet weight of pellet in g",
+     "format": "numeric value"
+    },
+    {
+     "id": "E10",
+     "group": "Expression: general",
+     "label": "Lysis method",
+     "importance_text": "Optional",
+     "importance": "optional",
+     "what": "How cells were lysed for example detergents and freeze-thaw, sonication, high-pressure lysis and volume in ml",
+     "format": "text"
+    },
+    {
+     "id": "E11",
+     "group": "Expression: general",
+     "label": "Lysis buffer",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Basic components in buffer system - outlined for standardised format in separate tab",
+     "format": "buffer"
+    },
+    {
+     "id": "E12",
+     "group": "Expression: general",
+     "label": "Total expression determination method",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Experimental procedure used to obtain the value in field E13 (e.g. manual categorisation based on the band thickness on the SDS-PAGE gel)",
+     "format": "text"
+    },
+    {
+     "id": "E13",
+     "group": "Expression: general",
+     "label": "Total expression - is the protein expressed and soluble?",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "How much total protein was produced after clarification of a cell lysate after lysis. Estimate: high, medium, low, none",
+     "format": "text"
+    },
+    {
+     "id": "EM1",
+     "group": "Expression: mammalian cells",
+     "label": "Culture conditions - transfection method",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "DNA:transfection reagent ratio and the reagent used (e.g. 1 part DNA:3 parts transfection reagent)",
+     "format": "text"
+    },
+    {
+     "id": "EM2",
+     "group": "Expression: mammalian cells",
+     "label": "Virus generation (if BacMam)",
+     "importance_text": "Optional",
+     "importance": "optional",
+     "what": "Similar to transfection and specifiy which passage is used (P0, P1, P2 etc.) and volume (ml to L)",
+     "format": "text"
+    },
+    {
+     "id": "EM3",
+     "group": "Expression: mammalian cells",
+     "label": "Culture conditions - BacMam transduction method",
+     "importance_text": "Optional",
+     "importance": "optional",
+     "what": "What is the multiplicity of infection (MOI)?",
+     "format": "numeric value"
+    },
+    {
+     "id": "EM4",
+     "group": "Expression: mammalian cells",
+     "label": "Stable cell line generation",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Method of generation of stable cell line",
+     "format": "text"
+    },
+    {
+     "id": "EM5",
+     "group": "Expression: mammalian cells",
+     "label": "Cell density at transfection or infection",
+     "importance_text": "Optional",
+     "importance": "optional",
+     "what": "Density of cells when protein production is induced. Number of cells per ml culture volume.",
+     "format": "numeric value  and units"
+    },
+    {
+     "id": "P1",
+     "group": "Purification",
+     "label": "First-step purification method",
+     "importance_text": "Critical",
+     "importance": "critical",
+     "what": "Type of purification (e.g. Ni-NTA)",
+     "format": "text"
+    },
+    {
+     "id": "P2",
+     "group": "Purification",
+     "label": "First-step purification buffer",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Basic components in buffer system - outlined in separate tab for standardised format",
+     "format": "buffer"
+    },
+    {
+     "id": "P3",
+     "group": "Purification",
+     "label": "First-step purification binary outcome determination method",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Experimental procedure used to obtain the value in field P4 (e.g. manual categorisation based on the band thickness on the SDS-PAGE gel)",
+     "format": "text"
+    },
+    {
+     "id": "P4",
+     "group": "Purification",
+     "label": "First-step binary purification outcome - purified or not?",
+     "importance_text": "Critical",
+     "importance": "critical",
+     "what": "Has the protein been purified?",
+     "format": "yes/no"
+    },
+    {
+     "id": "P5",
+     "group": "Purification",
+     "label": "First-step purification protein is at right size?",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Yes or no",
+     "format": "yes/no"
+    },
+    {
+     "id": "P6",
+     "group": "Purification",
+     "label": "First-step purification yield determination method",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Experimental procedure used to obtain the value in field P7 (e.g. densitometry estimate with an image analysis software, based on the band thickness on the SDS-PAGE gel, or densitometry method used, etc.)",
+     "format": "text"
+    },
+    {
+     "id": "P7",
+     "group": "Purification",
+     "label": "First-step purification yield",
+     "importance_text": "Critical",
+     "importance": "critical",
+     "what": "Yield translated to mg/L protein purified per g of cells or L of media if secreted",
+     "format": "numeric value  and units"
+    },
+    {
+     "id": "P8",
+     "group": "Purification",
+     "label": "Second-step purification method",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Type of purification (e.g. SEC)",
+     "format": "text"
+    },
+    {
+     "id": "P9",
+     "group": "Purification",
+     "label": "Second-step purification yield determination method",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Experimental procedure used to obtain the value in field P10 (e.g. densitometry estimate with an image analysis model based on the band thickness on the SDS-PAGE gel, or densitometry method used, etc.)",
+     "format": "text"
+    },
+    {
+     "id": "P10",
+     "group": "Purification",
+     "label": "Second-step purification yield",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Yield translated to mg/L protein purified per g of cells or L of media if secreted",
+     "format": "numeric value  and units"
+    },
+    {
+     "id": "P11",
+     "group": "Purification",
+     "label": "Third-step purification method",
+     "importance_text": "Optional",
+     "importance": "optional",
+     "what": "Type of purification (e.g. IEX)",
+     "format": "text"
+    },
+    {
+     "id": "P12",
+     "group": "Purification",
+     "label": "Third-step purification yield determination method",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Experimental procedure used to obtain the value in field P13 (e.g. densitometry estimate with an image analysis model based on the band thickness on the SDS-PAGE gel, or densitometry method used, etc.)",
+     "format": "text"
+    },
+    {
+     "id": "P13",
+     "group": "Purification",
+     "label": "Third-step purification yield",
+     "importance_text": "Optional",
+     "importance": "optional",
+     "what": "Yield translated to mg/L protein purified per g of cells or L of media if secreted",
+     "format": "numeric value  and units"
+    },
+    {
+     "id": "P14",
+     "group": "Purification",
+     "label": "Tag removal step",
+     "importance_text": "Optional",
+     "importance": "optional",
+     "what": "e.g. treatment with TEV protease",
+     "format": "text"
+    },
+    {
+     "id": "P15",
+     "group": "Purification",
+     "label": "Final protein buffer",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Basic components in buffer system - outlined in separate tab for standardised format",
+     "format": "buffer"
+    },
+    {
+     "id": "Q1",
+     "group": "Quality check",
+     "label": "Final batch - purity",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "How pure is the protein as determined by SDS-PAGE - need to comment which purification step purity has been assessed after",
+     "format": "percentage"
+    },
+    {
+     "id": "Q2",
+     "group": "Quality check",
+     "label": "Final batch - aggregation status",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Monodisperse, broad, multimeric or aggregated",
+     "format": "text"
+    },
+    {
+     "id": "Q3",
+     "group": "Quality check",
+     "label": "Final batch - stability / thermal unfolding",
+     "importance_text": "Optional",
+     "importance": "optional",
+     "what": "Thermal unfolding as assessed by DSF or TSA (°C)",
+     "format": "text"
+    },
+    {
+     "id": "Q4",
+     "group": "Quality check",
+     "label": "Final batch - identity and-or size verified by mass-spec",
+     "importance_text": "Optional",
+     "importance": "optional",
+     "what": "Has size of protein been confirmed by mass spec?",
+     "format": "yes/no"
+    },
+    {
+     "id": "O1",
+     "group": "Other",
+     "label": "Other comments",
+     "importance_text": "Optional",
+     "importance": "optional",
+     "what": "Any other information deemed useful to supplement the deposition",
+     "format": "text"
+    },
+    {
+     "id": "O2",
+     "group": "Other",
+     "label": "Data record completeness score",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Score between 1 and 10, 1 being the least complete and 10 being the most complete score. Assigned collaboratively by the deposition author and the data curator.",
+     "format": "1 to 10"
+    }
+   ]
+  },
+  "cell_free": {
+   "sheet": "Cell-free",
+   "fields": [
+    {
+     "id": "T1",
+     "group": "Target",
+     "label": "Protein name  (designed construct)",
+     "importance_text": "Critical",
+     "importance": "critical",
+     "what": "Protein name according to UniProt naming convention, along with construct boundaries and tags (e.g. Carbonic anhydrase 2; His-CA2(S2-K260)",
+     "format": "text"
+    },
+    {
+     "id": "T2",
+     "group": "Target",
+     "label": "Gene name (HGNC)",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Gene name according to HGNC naming convention (e.g. CA2)",
+     "format": "text"
+    },
+    {
+     "id": "T3",
+     "group": "Target",
+     "label": "Gene species (NCBI)",
+     "importance_text": "Optional",
+     "importance": "optional",
+     "what": "Taxonomy according to NCBI (e.g. Homo sapiens for human and Rattus norvegicus for rat)",
+     "format": "text"
+    },
+    {
+     "id": "T4",
+     "group": "Target",
+     "label": "UniProt ID",
+     "importance_text": "Optional/ highly enabling",
+     "importance": "highly_enabling",
+     "what": "UniProt identifier (e.g. P00918)",
+     "format": "uniprot id"
+    },
+    {
+     "id": "T5",
+     "group": "Target",
+     "label": "Predicted protein localisation",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Intracellular, membrane-bound, secreted, periplasmic",
+     "format": "text"
+    },
+    {
+     "id": "T6",
+     "group": "Target",
+     "label": "PDB ID",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "PDB identifier",
+     "format": "text"
+    },
+    {
+     "id": "T7",
+     "group": "Target",
+     "label": "PTMs",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Mapped post-translational modifications",
+     "format": "text"
+    },
+    {
+     "id": "CX1",
+     "group": "Complex",
+     "label": "Complex ID",
+     "importance_text": "Mandatory for complexes",
+     "importance": "critical_complex",
+     "what": "An id to link different records that belong to the same complex",
+     "format": "id"
+    },
+    {
+     "id": "CX2",
+     "group": "Complex",
+     "label": "Complex name",
+     "importance_text": "Mandatory for complexes",
+     "importance": "critical_complex",
+     "what": "Descriptive name of the complex (e.g. “RNA polymerase II”). All parts of the complex with the same ID must have the same complex name. There can be multiple complexes with different IDs with the same name.",
+     "format": "text"
+    },
+    {
+     "id": "CX3",
+     "group": "Complex",
+     "label": "Complex formation method",
+     "importance_text": "Highly Enabling for Complexes",
+     "importance": "highly_enabling_complex",
+     "what": "Polycistronic construct, or multiple vectors co-expressed together, or components purified separately, etc.",
+     "format": "text"
+    },
+    {
+     "id": "C1",
+     "group": "Construct",
+     "label": "DNA sequence of coding region including Tag sequences and stop codon",
+     "importance_text": "Critical",
+     "importance": "critical",
+     "what": "Nucleotide sequence from start ATG to last coding amino acid and stop codon. Should be the sequence that is used for expression including any DNA codon optimisation.",
+     "format": "sequence"
+    },
+    {
+     "id": "C2",
+     "group": "Construct",
+     "label": "Amino acid sequence including Tag sequences",
+     "importance_text": "Critical",
+     "importance": "critical",
+     "what": "Amino acid sequence from start methionine to last amino acid",
+     "format": "sequence"
+    },
+    {
+     "id": "C3",
+     "group": "Construct",
+     "label": "Nucleotide sequence transcript",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Nucleotide sequence from transcription start nucleotide to last nucleotide transcribed",
+     "format": "sequence"
+    },
+    {
+     "id": "C4",
+     "group": "Construct",
+     "label": "Vector name",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Vector name excluding insert",
+     "format": "text"
+    },
+    {
+     "id": "CFC1",
+     "group": "Construct",
+     "label": "Construct template type",
+     "importance_text": "Highly enabling",
+     "importance": "highly_enabling",
+     "what": "Linearised plasmid or PCR-fragment, amounts added",
+     "format": "text, numeric value and units"
+    },
+    {
+     "id": "CFL1",
+     "group": "Cell-free lysate",
+     "label": "Host strain/Cell line used for preparation of the cell-free lysate",
+     "importance_text": "Critical",
+     "importance": "critical",
+     "what": "Name of E. coli strain or cell line used (e.g. BL21(DE3), RRL, Sf9, Sf21, CHO, HEK293, tobacco)",
+     "format": "text"
+    },
+    {
+     "id": "CFL2",
+     "group": "Cell-free lysate",
+     "label": "Manufacturer of the cell-free lysate",
+     "importance_text": "Highly enabling",
+     "importance": "highly_enabling",
+     "what": "In-house produced lysate or commercially available",
+     "format": "text"
+    },
+    {
+     "id": "CFL3",
+     "group": "Cell-free lysate",
+     "label": "Lysis method used in the preparation of the cell-free lysate",
+     "importance_text": "Highly enabling",
+     "importance": "highly_enabling",
+     "what": "e.g. French press, sonication, homogenization, reconstitution of purified components",
+     "format": "text"
+    },
+    {
+     "id": "CFL4",
+     "group": "Cell-free lysate",
+     "label": "Buffer composition",
+     "importance_text": "Critical",
+     "importance": "critical",
+     "what": "Buffer used to prepare the cell-free lysate (e.g. glutamate or acetate-based)",
+     "format": "buffer"
+    },
+    {
+     "id": "CFE1",
+     "group": "Cell-free expression reaction",
+     "label": "Type of reaction used",
+     "importance_text": "Critical",
+     "importance": "critical",
+     "what": "Batch reaction or continuous-exchange reaction",
+     "format": "text"
+    },
+    {
+     "id": "CFE2",
+     "group": "Cell-free expression reaction",
+     "label": "Energy substrates",
+     "importance_text": "Highly enabling",
+     "importance": "highly_enabling",
+     "what": "e.g. PEP, creatine phosphate, mitochondrial based energy regeneration…",
+     "format": "text"
+    },
+    {
+     "id": "CFE3",
+     "group": "Cell-free expression reaction",
+     "label": "Nucleotides",
+     "importance_text": "Highly enabling",
+     "importance": "highly_enabling",
+     "what": "mM ATP, GTP, CTP, UTP",
+     "format": "text"
+    },
+    {
+     "id": "CFE4",
+     "group": "Cell-free expression reaction",
+     "label": "Magnesium",
+     "importance_text": "Highly enabling",
+     "importance": "highly_enabling",
+     "what": "Concentration and type of Mg ion",
+     "format": "text"
+    },
+    {
+     "id": "CFE5",
+     "group": "Cell-free expression reaction",
+     "label": "Potassium",
+     "importance_text": "Highly enabling",
+     "importance": "highly_enabling",
+     "what": "Concentration and type of K ion",
+     "format": "text"
+    },
+    {
+     "id": "CFE6",
+     "group": "Cell-free expression reaction",
+     "label": "Amino acids",
+     "importance_text": "Highly enabling",
+     "importance": "highly_enabling",
+     "what": "e.g. concentration, canonical, unnatural amino acids",
+     "format": "text"
+    },
+    {
+     "id": "CFE7",
+     "group": "Cell-free expression reaction",
+     "label": "Isotope labeling",
+     "importance_text": "Highly enabling",
+     "importance": "highly_enabling",
+     "what": "e.g. 13C, 15N",
+     "format": "text"
+    },
+    {
+     "id": "CFE8",
+     "group": "Cell-free expression reaction",
+     "label": "Chaperones",
+     "importance_text": "Highly enabling",
+     "importance": "highly_enabling",
+     "what": "e.g. GroEL/ES",
+     "format": "text"
+    },
+    {
+     "id": "CFE9",
+     "group": "Cell-free expression reaction",
+     "label": "Disulfide isomerases",
+     "importance_text": "Highly enabling",
+     "importance": "highly_enabling",
+     "what": "e.g. DsbC, PDI",
+     "format": "text"
+    },
+    {
+     "id": "CFE10",
+     "group": "Cell-free expression reaction",
+     "label": "Additional supplements",
+     "importance_text": "Highly enabling",
+     "importance": "highly_enabling",
+     "what": "e.g. MSPs for membrane proteins",
+     "format": "text"
+    },
+    {
+     "id": "CFE11",
+     "group": "Cell-free expression reaction",
+     "label": "Reaction volume",
+     "importance_text": "Critical",
+     "importance": "critical",
+     "what": "µl to ml",
+     "format": "numeric value  and units"
+    },
+    {
+     "id": "CFE12",
+     "group": "Cell-free expression reaction",
+     "label": "Reaction temperature",
+     "importance_text": "Critical",
+     "importance": "critical",
+     "what": "°C",
+     "format": "numeric value  and units"
+    },
+    {
+     "id": "CFE13",
+     "group": "Cell-free expression reaction",
+     "label": "Reaction time",
+     "importance_text": "Critical",
+     "importance": "critical",
+     "what": "hours",
+     "format": "numeric value  and units"
+    },
+    {
+     "id": "CFE14",
+     "group": "Cell-free expression reaction",
+     "label": "Redox system",
+     "importance_text": "Critical",
+     "importance": "critical",
+     "what": "e.g. DTT GSSG/GSH",
+     "format": "text"
+    },
+    {
+     "id": "CFE15",
+     "group": "Cell-free expression reaction",
+     "label": "Stabilizer",
+     "importance_text": "Critical",
+     "importance": "critical",
+     "what": "e.g. PEG, protease/RNase inhibitors",
+     "format": "text"
+    },
+    {
+     "id": "P1",
+     "group": "Purification",
+     "label": "First-step purification method",
+     "importance_text": "Critical",
+     "importance": "critical",
+     "what": "Type of purification (e.g. Ni-NTA)",
+     "format": "text"
+    },
+    {
+     "id": "P2",
+     "group": "Purification",
+     "label": "First-step purification buffer",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Basic components in buffer system - outlined for standardised format in separate tab",
+     "format": "buffer"
+    },
+    {
+     "id": "P3",
+     "group": "Purification",
+     "label": "First-step purification binary outcome determination method",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Experimental procedure used to obtain the value in field P4 (e.g. manual categorisation based on the band thickness on the SDS-PAGE gel)",
+     "format": "text"
+    },
+    {
+     "id": "P4",
+     "group": "Purification",
+     "label": "First-step binary purification outcome - purified or not?",
+     "importance_text": "Critical",
+     "importance": "critical",
+     "what": "Has the protein been purified?",
+     "format": "yes/no"
+    },
+    {
+     "id": "P5",
+     "group": "Purification",
+     "label": "First-step purification protein is at right size?",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Yes or no",
+     "format": "yes/no"
+    },
+    {
+     "id": "P6",
+     "group": "Purification",
+     "label": "First-step purification yield determination method",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Experimental procedure used to obtain the value in field P7 (e.g. densitometry estimate with an image analysis software, based on the band thickness on the SDS-PAGE gel, or densitometry method used, etc.)",
+     "format": "text"
+    },
+    {
+     "id": "P7",
+     "group": "Purification",
+     "label": "First-step purification yield",
+     "importance_text": "Critical",
+     "importance": "critical",
+     "what": "Yield translated to mg/ml protein purified from cell free lysate",
+     "format": "numeric value  and units"
+    },
+    {
+     "id": "P8",
+     "group": "Purification",
+     "label": "Second-step purification method",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Type of purification (e.g. SEC)",
+     "format": "text"
+    },
+    {
+     "id": "P9",
+     "group": "Purification",
+     "label": "Second-step purification yield determination method",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Experimental procedure used to obtain the value in field P10 (e.g. densitometry estimate with an image analysis model based on the band thickness on the SDS-PAGE gel, or densitometry method used, etc.)",
+     "format": "text"
+    },
+    {
+     "id": "P10",
+     "group": "Purification",
+     "label": "Second-step purification yield",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Yield translated to mg/ml protein purified from cell free lysate",
+     "format": "numeric value  and units"
+    },
+    {
+     "id": "P11",
+     "group": "Purification",
+     "label": "Third-step purification method",
+     "importance_text": "Optional",
+     "importance": "optional",
+     "what": "Type of purification (e.g. IEX)",
+     "format": "text"
+    },
+    {
+     "id": "P12",
+     "group": "Purification",
+     "label": "Third-step purification yield determination method",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Experimental procedure used to obtain the value in field P13 (e.g. densitometry estimate with an image analysis model based on the band thickness on the SDS-PAGE gel, or densitometry method used, etc.)",
+     "format": "text"
+    },
+    {
+     "id": "P13",
+     "group": "Purification",
+     "label": "Third-step purification yield",
+     "importance_text": "Optional",
+     "importance": "optional",
+     "what": "Yield translated to mg/ml protein purified from cell free lysate",
+     "format": "numeric value  and units"
+    },
+    {
+     "id": "P14",
+     "group": "Purification",
+     "label": "Tag removal step",
+     "importance_text": "Optional",
+     "importance": "optional",
+     "what": "e.g. treatment with TEV protease",
+     "format": "text"
+    },
+    {
+     "id": "P15",
+     "group": "Purification",
+     "label": "Final protein buffer",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Basic components in buffer system - outlined in separate tab for standardised format",
+     "format": "buffer"
+    },
+    {
+     "id": "Q1",
+     "group": "Quality check",
+     "label": "Final batch - purity",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "How pure is the protein as determined by SDS-PAGE - need to comment which purification step purity has been assessed after",
+     "format": "percentage"
+    },
+    {
+     "id": "Q2",
+     "group": "Quality check",
+     "label": "Final batch - aggregation status",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Monodisperse, broad, multimeric or aggregated",
+     "format": "text"
+    },
+    {
+     "id": "Q3",
+     "group": "Quality check",
+     "label": "Final batch - stability / thermal unfolding",
+     "importance_text": "Optional",
+     "importance": "optional",
+     "what": "Thermal unfolding as assessed by DSF or TSA (°C)",
+     "format": "text"
+    },
+    {
+     "id": "Q4",
+     "group": "Quality check",
+     "label": "Final batch - identity and-or size verified by mass-spec",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Has size of protein been confirmed by mass spec?",
+     "format": "yes/no"
+    },
+    {
+     "id": "O1",
+     "group": "Other",
+     "label": "Other comments",
+     "importance_text": "Optional",
+     "importance": "optional",
+     "what": "Any other information deemed useful to supplement the deposition",
+     "format": "text"
+    },
+    {
+     "id": "O2",
+     "group": "Other",
+     "label": "Data record completeness score",
+     "importance_text": "Highly Enabling",
+     "importance": "highly_enabling",
+     "what": "Score between 1 and 10, 1 being the least complete and 10 being the most complete score. Assigned collaboratively by the deposition author and the data curator.",
+     "format": "1 to 10"
+    }
+   ]
+  }
+ },
+ "buffer_format": {
+  "roles": {
+   "pH": "pH",
+   "BUFF": "buffer",
+   "SALT": "Salt",
+   "GLY": "Glycerol",
+   "DET": "Detergent",
+   "RED": "Reducing agent",
+   "OTHER": "Other ingredient"
+  },
+  "examples": [
+   "pH 7.5; BUFF HEPES, 50 mM; SALT NaCl, 250 mM; DET TritonX100, 1% (w/v); RED DTT, 1 mM; OTHER inhibitor, 1 mM",
+   "pH 8.0; BUFF Tris-Cl, 20 mM; SALT KCl, 500 mM; GLY, 5% (w/v); RED TCEP, 0.5 mM",
+   "pH 6.5; BUFF BTP, 100 mM; SALT NaCl, 100 mM; GLY, 10% (w/v); DET DDM, 2% (w/v); OTHER ATP, 10 mM; OTHER POPC, 5 mM"
+  ],
+  "note": "There can be multiple (or no) instances of a parameter (e.g. OTHER) in a record."
+ }
+}

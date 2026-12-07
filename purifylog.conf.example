@@ -1,0 +1,53 @@
+# PurifyLog settings for a shared server (Lab Manager and Organisation editions).
+# Copy this file to purifylog.conf next to app.py and change what you need.
+# Lines starting with # are comments. Restart PurifyLog after a change.
+
+[server]
+# server = everyone signs in (default for the shared editions).
+# local  = one computer, no sign-in, like the Individual edition.
+mode = server
+
+# Address to listen on. 127.0.0.1 = only this computer.
+# 0.0.0.0 = every network interface (other computers in the lab can connect).
+host = 127.0.0.1
+port = 8765
+
+# How people reach PurifyLog, exactly as they type it in the browser.
+# Needed for "Sign in with ORCID" and institutional sign-in, and recommended whenever it is shared.
+# public_url = https://purifylog.lab.example.org
+
+# Other names this server may be reached by, separated by commas (protects against DNS rebinding).
+# allowed_hosts = purifylog, purifylog.lab.example.org
+
+# HTTPS directly from PurifyLog: a certificate and its private key (PEM files).
+# Leave empty when an HTTPS proxy (nginx, Caddy, IIS) sits in front of PurifyLog.
+# tls_cert = /etc/purifylog/cert.pem
+# tls_key  = /etc/purifylog/key.pem
+
+# Sign-in rules.
+session_hours = 12
+min_password_length = 10
+max_failed_logins = 5
+lockout_minutes = 10
+
+# Optional second place for the daily safety copy, e.g. a network share.
+# backup_copy_dir = /mnt/labshare/purifylog-copies
+
+[orcid]
+# "Sign in with ORCID". Register a public API client at https://orcid.org/developer-tools with the redirect URI
+#   <public_url>/auth/orcid/callback
+# client_id = APP-XXXXXXXXXXXXXXXX
+# The secret can also be given in the environment variable PURIFYLOG_ORCID_CLIENT_SECRET instead of here.
+# client_secret =
+# base_url = https://orcid.org          (https://sandbox.orcid.org for testing)
+
+[institution_login]
+# Organisation edition: sign in with the university or institute account (OpenID Connect,
+# e.g. Microsoft Entra ID, Google Workspace, or your identity provider's OIDC endpoint).
+# Register PurifyLog with your IT team with the redirect URI  <public_url>/auth/institution/callback
+# issuer = https://login.microsoftonline.com/<tenant-id>/v2.0
+# client_id =
+# client_secret =        (or PURIFYLOG_OIDC_CLIENT_SECRET)
+# button_label = Sign in with your university account
+# match_people_by = email
+# create_people = no

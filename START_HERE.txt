@@ -1,0 +1,121 @@
+PURIFYLOG INDIVIDUAL v0.6.1
+(edicao para um investigador ou grupo pequeno, no seu computador)
+
+1. Extraia o ZIP completo para uma pasta gravavel.
+2. Windows: abra START_PURIFYLOG_WINDOWS.bat (duplo clique).
+   Mac: duplo clique em START_PURIFYLOG_MAC.command. Da primeira vez o
+   macOS pode pedir confirmacao: botao direito > Abrir.
+   Linux: sh START_PURIFYLOG_MAC_LINUX.sh
+3. Mantenha o terminal aberto enquanto utiliza a aplicacao.
+
+QUAL DOWNLOAD?
+- ..._Windows.zip  traz o Python: nao e preciso instalar nada.
+- ..._macOS.zip    traz o Python para Macs com chip Apple (M1, M2...) e
+                   para Macs Intel; o lancador escolhe o certo.
+- sem sufixo       precisa de Python 3.8 ou mais recente ja instalado
+                   (qualquer sistema, incluindo Linux e Windows 7). No Mac
+                   serve o python3 que o macOS instala com as Command Line
+                   Tools (3.9). Os lancadores nao instalam nada.
+Da primeira vez, o Windows ou o macOS podem avisar que o programa vem da
+internet / de um programador nao identificado: Windows "Mais informacoes >
+Executar mesmo assim"; Mac "botao direito > Abrir" (ou Definicoes do
+Sistema > Privacidade e Seguranca > Abrir mesmo assim).
+Diagnostico: python launch.py --diagnose
+Inicio direto: python launch.py (ou python3 launch.py)
+
+BROWSER
+O PurifyLog abre no browser habitual do computador. Funciona com Chrome,
+Microsoft Edge e Firefox recentes, e com Safari 13.1 ou mais recente
+(browsers de 2020 em diante). Num browser demasiado antigo a pagina diz o
+que fazer. Para escolher o browser:
+  Windows:  START_PURIFYLOG_WINDOWS.bat --browser firefox
+  Mac:      sh START_PURIFYLOG_MAC_LINUX.sh --browser chrome
+  (nomes: chrome, edge, firefox, safari, default)
+ou defina a variavel de ambiente PURIFYLOG_BROWSER. Num Mac anterior ao
+macOS 11, o PurifyLog prefere Chrome, Firefox ou Edge se estiverem
+instalados. Se a pagina nao abrir, copie o endereco mostrado no terminal
+para qualquer um destes browsers.
+
+NOVIDADES DA v0.6.1
+- Versoes fixas dos protocolos: um protocolo estabelecido ou ja usado
+  nao muda; muda-lo escreve a versao seguinte, com uma nota. Cada plano
+  diz que versao seguiu. Botao Versions em cada protocolo.
+- "Save as protocol" numa purificacao: versao seguinte do protocolo que
+  seguiu, ou um protocolo novo.
+- O relatorio da experiencia diz que protocolo e versao seguiu e o que
+  mudou em relacao ao plano.
+
+NOVIDADES DA v0.6.0
+- Planear a purificacao: pagina Protocols e "Plan a purification". Antes
+  de gravar ve-se a visao geral (passos, o que preparar, equipamento e os
+  resultados a registar em cada passo); depois, o painel Plan da
+  purificacao mostra o que falta e o que mudou. Folha para a bancada.
+  Protocolo estabelecido ou plano exploratorio.
+
+NOVIDADES DA v0.5.6
+- Downloads para Windows e Mac que trazem o Python: nada para instalar.
+
+NOVIDADES DA v0.5.5
+- Funciona com Python 3.8 a 3.13 (antes: 3.10 ou mais recente). No Mac
+  serve o python3 do proprio macOS.
+- Lancador de duplo clique para Mac (START_PURIFYLOG_MAC.command).
+- Escolha do browser (--browser) e aviso claro em browsers antigos.
+
+NOVIDADES DA v0.5.4
+- Relatorio da experiencia: na pagina de uma purificacao, "Conclude & write
+  report" escreve o relatorio a partir dos registos e congela-o (versoes com
+  motivo, impressao digital SHA-256). Imprime-se ou guarda-se como PDF.
+
+NOVIDADES DA v0.5.3
+- Ficheiros de FPLC de qualquer marca (AKTA/UNICORN, Bio-Rad, AIA .cdf,
+  CSV/TXT/folhas), com tracado e picos. Manual do investigador em
+  docs/MANUAL_INVESTIGADOR.md.
+
+NOVIDADES DA v0.4.2
+- Ajuda em cada campo e em cada lista de opcoes (How to choose), e
+  pagina Help com primeiros passos, referencia dos campos e glossario.
+
+NOVIDADES DA v0.4.1
+- Data checks: valores contraditorios ou provaveis erros de unidades.
+- Folhas de calculo: Excel, LibreOffice, OpenOffice (.ods) e Google Sheets.
+- Copias de seguranca automaticas diarias e antes de cada atualizacao.
+- Muito mais rapido com bases grandes; listas longas paginadas.
+- Teclado e leitores de ecra: linhas abrem com Enter, campos com nome.
+
+NOVIDADES DA v0.4.0
+- Pessoas identificadas pelo ORCID iD (ou perfil Google Scholar); cada
+  alteracao fica atribuida a quem esta a trabalhar (canto superior direito).
+- IDs persistentes em todos os registos (nao mudam, nao sao reutilizados).
+- Identificadores validados e ligados: UniProt, PDB, NCBI Taxonomy,
+  Addgene, GenBank/ENA/RefSeq, Cellosaurus, ROR.
+- Propriedades calculadas da sequencia e pesquisa por sequencia nos
+  constructos da base (o que aconteceu a proteinas parecidas).
+- Exportacao para ML (Backup & data > ML dataset).
+Ver docs/IDENTIFIERS_AND_ML.md.
+
+NOVIDADES DA v0.3.0
+- EXPERT completo (Supplementary Sheet S2): E. coli, inseto, mamifero e
+  cell-free; campos com importancia; exportacao no formato S2 para deposito;
+  anonimizacao de alvos confidenciais; definicoes de resultado do laboratorio.
+- Equipamento em Excel: Lab setup > Download workbook / Import from Excel.
+- Editar expressoes, placas, purificacoes e pools.
+- Os formularios ja nao perdem o que foi escrito apos um erro.
+
+ATUALIZAR DA v0.4.x, v0.3.0, v0.2.0 OU v0.1.1
+Faca "Backup all data" na versao anterior e encerre-a. Restaure numa pasta
+nova/vazia desta versao:
+    python restore_backup.py backup.zip --destination data
+Depois abra a aplicacao.
+
+DADOS
+data/purifylog.sqlite e data/imports/ guardam os dados locais: e ai que os
+dados vivem. O PurifyLog e uma base de dados, nao um caderno eletronico (ELN)
+validado: os registos sao editaveis e regista quem fez cada alteracao (sem
+palavra-passe nesta edicao). Quando uma purificacao termina, "Conclude & write
+report" escreve e congela o relatorio da experiencia (versoes, impressao
+digital SHA-256); guarde o PDF no ELN ou caderno da instituicao.
+Ver docs/DATABASE_VS_ELN.md.
+Use Backup & data > Download full backup para um backup completo.
+
+Leia README.md, VALIDATION.md, docs/EXPERT_ALIGNMENT.md, docs/DATABASE_VS_ELN.md
+e docs/IDENTIFIERS_AND_ML.md.

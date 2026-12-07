@@ -1,0 +1,2238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:">
+<title>PurifyLog</title>
+<script src="/compat.js"></script>
+<script src="/syntax-check.js"></script>
+<link rel="stylesheet" href="/reporting.css" data-module="science">
+<link rel="stylesheet" href="/ui.css">
+<link rel="stylesheet" href="/lab.css" data-module="lab">
+<script src="/reporting.js" data-module="science"></script>
+<style>
+:root {
+  --bg: #f5f7f9;
+  --panel: #ffffff;
+  --panel-soft: #f9fbfc;
+  --ink: #16212b;
+  --muted: #6c7a86;
+  --line: #dfe6eb;
+  --accent: #176b63;
+  --accent-2: #0f514b;
+  --accent-soft: #e8f4f2;
+  --warn: #9f5c16;
+  --danger: #a33b3b;
+  --shadow: 0 10px 30px rgba(24, 38, 50, 0.07);
+  --radius: 14px;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--ink); font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+button, input, textarea, select { font: inherit; }
+button { cursor: pointer; }
+a { color: inherit; }
+
+.shell { min-height: 100vh; display: grid; grid-template-columns: 240px 1fr; }
+.sidebar { background: #13232c; color: #edf5f4; padding: 24px 18px; position: sticky; top: 0; height: 100vh; }
+.brand { display: flex; align-items: center; gap: 12px; padding: 4px 8px 22px; }
+.brandmark { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; background: linear-gradient(145deg,#1e7d73,#194b54); font-weight: 800; letter-spacing: -.03em; }
+.brand h1 { margin: 0; font-size: 19px; letter-spacing: -.02em; }
+.brand small { display: block; margin-top: 2px; color: #9fb6b5; font-size: 11px; }
+.nav { display: grid; gap: 5px; }
+.nav button { border: 0; background: transparent; color: #b8c8ca; text-align: left; padding: 11px 12px; border-radius: 9px; font-weight: 650; }
+.nav button:hover, .nav button.active { background: #1d333d; color: #fff; }
+.sidebar-footer { position: absolute; bottom: 20px; left: 18px; right: 18px; color: #8fa6a8; font-size: 11px; line-height: 1.4; }
+
+.main { min-width: 0; }
+.topbar { height: 72px; background: rgba(255,255,255,.92); border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; padding: 0 30px; position: sticky; top: 0; z-index: 20; backdrop-filter: blur(10px); }
+.topbar h2 { margin: 0; font-size: 20px; letter-spacing: -.02em; }
+.top-actions { display: flex; align-items: center; gap: 8px; }
+.content { padding: 28px 30px 50px; max-width: 1500px; margin: 0 auto; }
+
+.btn { border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 9px; padding: 9px 13px; font-weight: 700; font-size: 13px; }
+.btn:hover { border-color: #bcc9d1; background: #fbfcfd; }
+.btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn.primary:hover { background: var(--accent-2); }
+.btn.danger { color: var(--danger); }
+.btn.small { padding: 6px 9px; font-size: 12px; }
+.btn.ghost { border-color: transparent; background: transparent; color: var(--muted); }
+
+.kpis { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 14px; margin-bottom: 24px; }
+.kpi { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 19px; box-shadow: var(--shadow); }
+.kpi .label { color: var(--muted); font-size: 12px; font-weight: 750; text-transform: uppercase; letter-spacing: .07em; }
+.kpi .value { font-size: 31px; line-height: 1; font-weight: 800; margin-top: 10px; letter-spacing: -.04em; }
+.kpi .hint { color: var(--muted); font-size: 12px; margin-top: 9px; }
+
+.grid-2 { display: grid; grid-template-columns: 1.1fr .9fr; gap: 18px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+.panel-header { padding: 16px 18px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.panel-header h3 { margin: 0; font-size: 15px; }
+.panel-body { padding: 18px; }
+.empty { padding: 36px 18px; text-align: center; color: var(--muted); }
+.empty strong { display: block; color: var(--ink); margin-bottom: 6px; }
+
+.toolbar { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 16px; }
+.search { flex: 1; max-width: 420px; position: relative; }
+.search input { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; background: #fff; outline: none; }
+.search input:focus { border-color: #7aa9a4; box-shadow: 0 0 0 3px rgba(23,107,99,.08); }
+
+.table-wrap { overflow: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { background: #f7f9fa; color: #667681; font-size: 11px; text-transform: uppercase; letter-spacing: .055em; text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+td { padding: 12px; border-bottom: 1px solid #edf1f4; vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+tr.clickable:hover { background: #fbfdfd; }
+.code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 700; color: var(--accent-2); }
+.muted { color: var(--muted); }
+.badge { display: inline-block; border-radius: 999px; background: var(--accent-soft); color: var(--accent-2); padding: 4px 8px; font-weight: 750; font-size: 11px; }
+.badge.gray { background: #eef2f4; color: #596973; }
+
+.lineage { display: grid; gap: 10px; }
+.lineage-row { border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; background: #fbfcfd; }
+.lineage-row .path { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--accent-2); font-size: 12px; font-weight: 750; }
+.lineage-row .meta { margin-top: 5px; font-size: 12px; color: var(--muted); }
+
+.modal-backdrop { position: fixed; inset: 0; z-index: 100; background: rgba(12,24,31,.48); display: grid; place-items: center; padding: 24px; }
+.modal { width: min(900px, 96vw); max-height: 92vh; overflow: auto; background: #fff; border-radius: 15px; box-shadow: 0 24px 80px rgba(0,0,0,.22); }
+.modal.narrow { width: min(640px,96vw); }
+.modal-header { padding: 18px 20px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: #fff; z-index: 2; display: flex; justify-content: space-between; align-items: center; }
+.modal-header h3 { margin: 0; font-size: 17px; }
+.modal-body { padding: 20px; }
+.modal-footer { padding: 14px 20px; border-top: 1px solid var(--line); display: flex; justify-content: flex-end; gap: 8px; position: sticky; bottom: 0; background: #fff; }
+
+.form-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+.form-grid.cols-3 { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.field { display: grid; gap: 6px; }
+.field.full { grid-column: 1 / -1; }
+.field label { font-size: 11px; font-weight: 800; color: #586873; text-transform: uppercase; letter-spacing: .055em; }
+.field input, .field textarea, .field select { width: 100%; border: 1px solid var(--line); border-radius: 8px; background: #fff; padding: 9px 10px; outline: none; color: var(--ink); }
+.field textarea { min-height: 82px; resize: vertical; }
+.field textarea.sequence { min-height: 110px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+.field input:focus, .field textarea:focus, .field select:focus { border-color: #7aa9a4; box-shadow: 0 0 0 3px rgba(23,107,99,.08); }
+.section-title { grid-column: 1 / -1; margin: 8px 0 0; padding-top: 10px; border-top: 1px solid #edf1f4; color: var(--accent-2); font-size: 12px; font-weight: 850; text-transform: uppercase; letter-spacing: .07em; }
+.help { color: var(--muted); font-size: 11px; line-height: 1.35; }
+
+.detail-layout { display: grid; grid-template-columns: minmax(0,1fr) 360px; gap: 18px; }
+.detail-card { padding: 18px; }
+.detail-card h3 { margin: 0 0 4px; }
+.definition { display: grid; grid-template-columns: 155px 1fr; gap: 8px 14px; font-size: 13px; }
+.definition dt { color: var(--muted); }
+.definition dd { margin: 0; font-weight: 600; word-break: break-word; }
+.sequence-box { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; line-height: 1.55; background: #f7f9fa; padding: 12px; border-radius: 8px; word-break: break-all; max-height: 180px; overflow: auto; }
+
+.purification-list { display: grid; gap: 12px; }
+.pur-card { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 15px; }
+.pur-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.pur-head h4 { margin: 3px 0 0; font-size: 15px; }
+.pur-meta { color: var(--muted); font-size: 12px; margin-top: 5px; }
+.operation { display: grid; grid-template-columns: 36px 160px 1fr; gap: 10px; padding: 11px 0; border-bottom: 1px solid #edf1f4; font-size: 12px; }
+
+.operation:last-child { border-bottom: 0; }
+.op-detail-grid { display:flex; flex-wrap:wrap; gap:6px 8px; align-items:center; }
+.op-detail-chip { display:inline-block; padding:4px 7px; border:1px solid #e2e9eb; border-radius:7px; background:#f8fafb; color:#43545d; font-size:11px; line-height:1.25; }
+.dynamic-op-note { grid-column:1/-1; padding:10px 12px; border-radius:8px; background:#f4f8f8; border:1px solid #dce8e8; color:#506369; font-size:12px; line-height:1.4; }
+
+.op-num { width: 28px; height: 28px; background: var(--accent-soft); color: var(--accent-2); border-radius: 50%; display: grid; place-items: center; font-weight: 800; }
+.pool-tree { display: grid; gap: 8px; }
+.pool { border: 1px solid var(--line); border-left: 4px solid var(--accent); padding: 10px 11px; border-radius: 8px; background: #fbfdfd; font-size: 12px; }
+.pool.child { margin-left: 24px; border-left-color: #7f9fa0; }
+.pool .pool-title { display: flex; justify-content: space-between; gap: 8px; font-weight: 750; }
+.pool .pool-meta { margin-top: 5px; color: var(--muted); }
+
+.library-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
+.library-card { background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.library-card h4 { margin: 0; padding: 13px 14px; border-bottom: 1px solid var(--line); font-size: 13px; }
+.library-item { display: flex; justify-content: space-between; gap: 8px; align-items: center; padding: 9px 12px; border-bottom: 1px solid #edf1f4; font-size: 12px; }
+.library-item:last-child { border-bottom: 0; }
+
+.notice { background: #fff8eb; border: 1px solid #f1d7a5; color: #6f4a17; padding: 12px 13px; border-radius: 10px; font-size: 12px; line-height: 1.45; margin-bottom: 16px; }
+.toast { position: fixed; bottom: 24px; right: 24px; z-index: 200; background: #17272f; color: #fff; padding: 11px 14px; border-radius: 9px; box-shadow: var(--shadow); font-size: 13px; max-width: 380px; }
+.toast.error { background: #7e3030; }
+
+@media (max-width: 1000px) {
+  .shell { grid-template-columns: 190px 1fr; }
+  .kpis { grid-template-columns: repeat(2,1fr); }
+  .grid-2, .detail-layout { grid-template-columns: 1fr; }
+  .library-grid { grid-template-columns: repeat(2,1fr); }
+}
+@media (max-width: 720px) {
+  .shell { display: block; }
+  .sidebar { height: auto; position: static; }
+  .sidebar-footer { display: none; }
+  .nav { grid-template-columns: repeat(3,1fr); }
+  .topbar { padding: 0 16px; }
+  .content { padding: 18px 14px 40px; }
+  .kpis, .form-grid, .form-grid.cols-3, .library-grid { grid-template-columns: 1fr; }
+  .field.full, .section-title { grid-column: auto; }
+}
+
+
+.fplc-shell { grid-column:1/-1; border:1px solid #dce5e8; border-radius:12px; background:#fbfcfd; overflow:hidden; }
+.fplc-header { padding:12px 14px; background:#eef5f4; border-bottom:1px solid #dce5e8; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.fplc-header strong { color:var(--accent-2); font-size:13px; }
+.fplc-header span { color:var(--muted); font-size:11px; }
+.fplc-tabs { display:flex; gap:0; border-bottom:1px solid #dfe6eb; background:#fff; }
+.fplc-tab { border:0; border-right:1px solid #e4eaed; background:#fff; color:#63737d; padding:10px 14px; font-size:12px; font-weight:800; }
+.fplc-tab:hover { background:#f7faf9; }
+.fplc-tab.active { color:var(--accent-2); background:var(--accent-soft); box-shadow:inset 0 -2px 0 var(--accent); }
+.fplc-tab-panel { display:none; padding:14px; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.fplc-tab-panel.active { display:grid; }
+.fplc-tab-panel[data-fplc-panel="runs"] > .smart-note, #runSegments { grid-column:1/-1; }
+@media (max-width:620px){ .fplc-tab-panel{ grid-template-columns:1fr; padding:10px; } }
+.fplc-technique-row { grid-column:1/-1; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; padding:14px; background:#fff; }
+.fplc-technique-note { grid-column:1/-1; padding:9px 11px; border-left:3px solid var(--accent); background:#f6faf9; color:#56676f; font-size:11px; line-height:1.4; }
+.fplc-method-phase { grid-column:1/-1; border:1px solid #e4eaed; border-radius:9px; background:#fff; overflow:hidden; }
+.fplc-method-phase h4 { margin:0; padding:9px 11px; font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:#5d6e77; background:#f7f9fa; border-bottom:1px solid #e4eaed; }
+.fplc-method-phase .phase-body { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; padding:12px; }
+.fplc-column-hint { grid-column:1/-1; font-size:11px; color:var(--muted); margin-top:-5px; }
+
+
+/* v0.4 smart-form additions */
+.smart-note {
+  grid-column:1/-1; background:#f6faf9; border-left:3px solid var(--accent);
+  border-radius:6px; padding:9px 11px; font-size:11px; line-height:1.45; color:#56676f;
+}
+.pellet-masses { grid-column:1/-1; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.pellet-mass-card { border:1px solid #e1e7ea; border-radius:9px; padding:10px; background:#fbfcfd; }
+.pellet-mass-card label { display:block; font-size:11px; font-weight:800; color:#53636c; margin-bottom:5px; }
+.pellet-total { grid-column:1/-1; font-size:12px; font-weight:800; color:var(--accent-2); padding:8px 10px; background:var(--accent-soft); border-radius:7px; }
+.readonly-field input { background:#f4f6f7; color:#54636b; }
+.column-spec-box { grid-column:1/-1; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; padding:11px; background:#f8fafb; border:1px solid #e1e7ea; border-radius:9px; }
+.column-spec { min-width:0; }
+.column-spec .k { font-size:9px; text-transform:uppercase; letter-spacing:.06em; color:#87949a; font-weight:800; }
+.column-spec .v { font-size:12px; color:#33454d; font-weight:800; margin-top:2px; white-space:normal; }
+@media(max-width:850px){ .column-spec-box{grid-template-columns:repeat(2,minmax(0,1fr));} .pellet-masses{grid-template-columns:1fr;} }
+
+
+/* v0.6: manual-first FPLC method + execution model */
+.antibiotic-list{grid-column:1/-1;display:grid;gap:9px}
+.antibiotic-row{display:grid;grid-template-columns:minmax(180px,2fr) minmax(95px,1fr) minmax(100px,1fr) auto;gap:9px;align-items:end;padding:9px;border:1px solid #e1e7ea;border-radius:9px;background:#fbfcfd}
+.antibiotic-row label{display:block;font-size:10px;font-weight:800;color:#60717a;margin-bottom:4px}
+.antibiotic-row input,.antibiotic-row select{width:100%;box-sizing:border-box}
+.method-editor{grid-column:1/-1;border:1px solid #dce5e8;border-radius:12px;overflow:hidden;background:#fbfcfd}
+.method-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;background:#eef5f4;border-bottom:1px solid #dce5e8}
+.method-toolbar .title{font-weight:900;color:var(--accent-2);font-size:12px}
+.method-toolbar .actions{display:flex;gap:7px;flex-wrap:wrap}
+.phase-list{display:grid;gap:9px;padding:12px}
+.phase-card{border:1px solid #dfe6e9;border-radius:10px;background:#fff;overflow:hidden}
+.phase-head{display:grid;grid-template-columns:32px minmax(170px,1.2fr) minmax(150px,1fr) auto;gap:8px;align-items:center;padding:9px 10px;background:#f7f9fa}
+.phase-index{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);font-size:11px;font-weight:900;color:var(--accent-2)}
+.phase-name{font-size:12px;font-weight:900;color:#34464e}
+.phase-source{font-size:10px;color:#7b8a91}
+.phase-controls{display:flex;gap:4px;justify-content:flex-end}
+.phase-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;padding:11px}
+.phase-body .full{grid-column:1/-1}
+.phase-advanced{display:none}
+.method-editor[data-detail="detailed"] .phase-advanced{display:block}
+.method-editor[data-detail="detailed"] .phase-advanced.field{display:block}
+.import-zone{grid-column:1/-1;border:1px dashed #bac9ce;border-radius:10px;padding:11px;background:#fff}
+.import-zone strong{font-size:12px;color:#3b4e57}
+.import-zone p{font-size:10px;color:#77868d;margin:5px 0 8px;line-height:1.45}
+.run-segments{display:grid;gap:8px;margin-top:9px}
+.run-segment{border:1px solid #e0e6e9;border-radius:9px;padding:9px;background:#fbfcfd}
+.run-segment-head{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.run-segment .filename{font-size:11px;font-weight:900;color:#40535c;word-break:break-word}
+.run-meta{font-size:10px;color:#75848b;margin-top:4px;line-height:1.5}
+.provenance-badge{display:inline-block;padding:2px 6px;border-radius:999px;background:#edf4f2;color:#42675e;font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:.04em}
+.import-warning{padding:8px 9px;border-radius:7px;background:#fff8e8;color:#765f27;font-size:10px;margin-top:7px}
+.fplc-overview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.method-summary{margin-top:8px;display:flex;gap:5px;flex-wrap:wrap}
+.method-summary span{font-size:9px;padding:3px 6px;border-radius:999px;background:#f0f4f5;color:#5e7078}
+.chrom-box{margin-top:8px;border-top:1px dashed #dfe6e9;padding-top:8px}
+.chrom-plot{position:relative;height:130px;background:#fff;border:1px solid #e6ecee;border-radius:7px;overflow:hidden}
+.chrom-svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.chrom-svg .chrom-uv{fill:none;stroke:#176b63;stroke-width:1.5;vector-effect:non-scaling-stroke}
+.chrom-svg .chrom-secondary{fill:none;stroke:#b26b00;stroke-width:1;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}
+.chrom-svg .chrom-frac{stroke:#6b7c84;stroke-width:1;vector-effect:non-scaling-stroke}
+.chrom-svg .chrom-peak{stroke:#c0392b;stroke-width:1;stroke-dasharray:2 2;vector-effect:non-scaling-stroke}
+.chrom-label{position:absolute;font-size:10px;line-height:1;color:#40535c;white-space:nowrap;pointer-events:none}
+.chrom-label.peak{transform:translate(-50%,-115%);color:#a93226;font-weight:800;background:rgba(255,255,255,.75);padding:1px 2px;border-radius:3px}
+.chrom-axis-row{display:flex;justify-content:space-between;font-size:10px;color:#5e7078;margin-top:2px}
+.chrom-legend{font-size:10px;color:#5e7078;margin-top:3px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.chrom-legend .k{display:inline-block;width:14px;height:0;border-top:2px solid #176b63}
+.chrom-legend .k.sec{border-top:2px dashed #b26b00}
+.chrom-peaks{margin-top:6px;font-size:11px}
+.chrom-peaks summary{cursor:pointer;font-weight:700;color:#40535c}
+.help-details{margin:6px 0 8px;font-size:12px}
+.help-details summary{cursor:pointer;font-weight:700;color:#176b63}
+.help-details ul{margin:6px 0 4px 18px;padding:0}
+.help-details li{margin:3px 0}
+@media(max-width:850px){.antibiotic-row{grid-template-columns:1fr 1fr}.phase-head{grid-template-columns:30px 1fr auto}.phase-head .phase-source{display:none}.phase-body,.fplc-overview-grid{grid-template-columns:1fr}}
+
+
+/* v0.8 culture lineage + structured location additions */
+.culture-stage-list{grid-column:1/-1;display:grid;gap:10px}
+.culture-stage-card{border:1px solid #dfe6e9;border-radius:10px;background:#fbfcfd;padding:11px}
+.culture-stage-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:9px}
+.culture-stage-head strong{font-size:12px;color:#3a4d55}
+.culture-stage-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.culture-stage-grid .wide{grid-column:span 2}
+.stock-list{grid-column:1/-1;display:grid;gap:9px}
+.stock-row{border:1px solid #e0e6e9;border-radius:9px;padding:10px;background:#fbfcfd}
+.stock-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.location-box{grid-column:1/-1;border:1px solid #dfe6e9;border-radius:10px;background:#f8fafb;padding:10px}
+.location-title{font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:#6a7b83;margin-bottom:8px}
+.location-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.pellet-location-card{border:1px solid #e0e6e9;border-radius:10px;padding:10px;background:#fbfcfd}
+.pellet-location-card .pellet-title{font-size:11px;font-weight:900;color:#3d5058;margin-bottom:8px}
+.pellet-location-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.lineage-arrow{font-weight:900;color:var(--accent);padding:0 4px}
+.badge-stage{display:inline-block;padding:3px 7px;border-radius:999px;background:#edf4f2;color:#42675e;font-size:9px;font-weight:900}
+@media(max-width:900px){
+  .culture-stage-grid,.stock-grid,.location-grid,.pellet-location-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:620px){
+  .culture-stage-grid,.stock-grid,.location-grid,.pellet-location-grid{grid-template-columns:1fr}
+  .culture-stage-grid .wide{grid-column:auto}
+}
+
+/* Portable-only additions */
+.portable-note{font-size:11px;color:#8fa6a8;margin-top:8px}
+.professional-banner{font-size:10px;color:#6f8289;margin-top:6px}
+</style>
+
+<!-- PurifyLog v0.8 regression contract:
+     KEEP EVERYTHING AGREED THROUGH v0.7.
+     ADD: Construct -> Plate -> Starter/pre-inoculum -> Expression lineage;
+     multiple starter cultures; inoculum volume used; structured media;
+     per-material hierarchical storage; pellet-tube locations; pool locations;
+     multiple antibiotics; kDa display typography; manual-first FPLC + optional
+     one/multiple UNICORN result imports. -->
+</head>
+<body>
+<noscript><div style="max-width:640px;margin:48px auto;padding:24px;font:16px/1.5 Arial,sans-serif;border:2px solid #b3261e;border-radius:10px;background:#fff">PurifyLog needs JavaScript. Turn JavaScript on for this page, or open the address in Chrome, Microsoft Edge, Firefox or Safari.</div></noscript>
+<div id="app"></div>
+<script>
+const app = document.getElementById('app');
+
+const state = {
+  page: 'dashboard',
+  data: null,
+  search: '',
+  selectedConstruct: null,
+  selectedPurification: null,
+  modal: null,
+  modalData: {},
+  toast: null,
+};
+
+const esc = (v) => String(v ?? '').replace(/[&<>'"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[ch]));
+const val = (v) => (v === null || v === undefined || v === '') ? '—' : esc(v);
+const fmt = (n, digits=2) => (n === null || n === undefined || n === '') ? '—' : Number(n).toFixed(digits).replace(/\.00$/,'');
+const today = () => new Date().toISOString().slice(0,10);
+
+function toast(message, error=false) {
+  state.toast = {message, error};
+  render();
+  setTimeout(() => { state.toast = null; render(); }, 2800);
+}
+
+
+// ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
+// PurifyLog PROFESSIONAL SERVER LAYER
+// ---------------------------------------------------------------------------
+// The UI remains intentionally familiar to the portable prototype, but every
+// saved record now goes through the local Python application and is stored in
+// SQLite with foreign keys and normalized child tables.
+
+const LIBRARY_CATEGORIES = ['Buffers','Columns','Instruments','Manufacturers','Hosts','Clients','Projects','Antibiotics','Media','Storage units','Operation types'];
+let portableStorageOK = true; // retained only so older UI conditionals remain harmless.
+
+async function api(path, options={}) {
+  const opts={method:options.method||'GET',headers:{'X-PurifyLog-Client':'1',...(options.headers||{})}};
+  if(opts.method!=='GET'&&!opts.headers['Content-Type'])opts.headers['Content-Type']='application/json';
+  if(options.body!==undefined){opts.body=options.body;if(!opts.headers['Content-Type'])opts.headers['Content-Type']='application/json';}
+  const r=await fetch(path,opts);
+  const ct=r.headers.get('content-type')||'';
+  const payload=ct.includes('application/json')?await r.json():await r.text();
+  if(!r.ok) throw new Error((payload&&payload.error)||payload||`HTTP ${r.status}`);
+  return payload;
+}
+
+async function downloadExport(){
+  const r=await fetch('/api/export'); if(!r.ok) throw new Error('Export failed');
+  const blob=await r.blob();const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`purifylog_professional_export_${new Date().toISOString().slice(0,10)}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),500);
+}
+
+async function downloadFullBackup(){
+  const r=await fetch('/api/full-backup'); if(!r.ok)throw new Error(`Backup failed (${r.status})`);
+  const blob=await r.blob();const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='PurifyLog_full_backup.zip';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+
+async function downloadDatabaseBackup(){
+  const r=await fetch('/api/database-backup');if(!r.ok)throw new Error('Database backup failed');
+  const blob=await r.blob();const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`purifylog_${new Date().toISOString().slice(0,10)}.sqlite`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),500);
+}
+
+function chooseImportFile(){
+  return new Promise((resolve,reject)=>{const input=document.createElement('input');input.type='file';input.accept='.json,application/json';input.onchange=async()=>{try{const f=input.files&&input.files[0];if(!f){resolve(false);return;}const payload=JSON.parse(await f.text());await api('/api/import-json',{method:'POST',body:JSON.stringify(payload)});resolve(true);}catch(e){reject(e);}};input.click();});
+}
+
+async function fileToBase64(file){
+  const bytes=new Uint8Array(await file.arrayBuffer());
+  let binary='';const chunk=0x8000;
+  for(let i=0;i<bytes.length;i+=chunk)binary+=String.fromCharCode(...bytes.subarray(i,i+chunk));
+  return btoa(binary);
+}
+
+async function uploadUnicornFile(file){
+  const result=await api('/api/imported-files',{method:'POST',body:JSON.stringify({filename:file.name,base64:await fileToBase64(file)})});
+  return result;
+}
+
+async function refresh() {
+  const [data,report] = await Promise.all([api('/api/state'),api('/api/reporting')]);
+  state.data = data;
+  state.report = report;
+  render();
+}
+
+function navButton(page, label) {
+  return `<button class="${state.page===page?'active':''}" data-page="${page}">${label}</button>`;
+}
+
+function layout(content, title, actions='') {
+  return `
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brandmark">PL</div>
+        <div><h1>PurifyLog</h1><small>expression & purification · v0.2.0</small></div>
+      </div>
+      <nav class="nav">
+        ${navButton('dashboard','Dashboard')}
+        ${navButton('constructs','Constructs')}
+        ${navButton('plates','Plates')}
+        ${navButton('expressions','Expression')}
+        ${navButton('purifications','Purification')}
+        ${navButton('inventory','Sample inventory')}
+        ${navButton('reporting','Reporting & Excel')}
+        ${navButton('labsetup','Lab setup')}
+        ${navButton('libraries','Libraries')}
+      </nav>
+      <div class="sidebar-footer">Local experimental workspace<br>PurifyLog Professional 0.2.0</div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <h2>${esc(title)}</h2>
+        <div class="top-actions">
+          <button class="btn" data-action="backup-all">Backup all data</button><button class="btn" data-action="backup-db">SQLite only</button><button class="btn" data-action="export-json">Export JSON</button><button class="btn" data-action="import-json">Import JSON</button>
+          ${actions}
+        </div>
+      </header>
+      <section class="content">${content}</section>
+    </main>
+    ${state.modal ? modalHTML() : ''}
+    ${state.toast ? `<div class="toast ${state.toast.error?'error':''}">${esc(state.toast.message)}</div>`:''}
+  </div>`;
+}
+
+function dashboardHTML() {
+  const d = state.data;
+  const recentPools = d.pools.slice(0,6);
+  const recentPur = d.purifications.slice(0,6);
+  let content = `
+    <div class="kpis">
+      <div class="kpi"><div class="label">Constructs</div><div class="value">${d.stats.constructs}</div><div class="hint">registered protein constructs</div></div>
+      <div class="kpi"><div class="label">Plates</div><div class="value">${d.stats.plates||0}</div><div class="hint">optional transformation / streak records</div></div>
+      <div class="kpi"><div class="label">Expression batches</div><div class="value">${d.stats.expressions}</div><div class="hint">lineage-aware batch IDs</div></div>
+      <div class="kpi"><div class="label">Purifications</div><div class="value">${d.stats.purifications}</div><div class="hint">runs linked to expression</div></div>
+      <div class="kpi"><div class="label">Pools / samples</div><div class="value">${d.stats.pools}</div><div class="hint">stable branched child IDs</div></div>
+    </div>`;
+
+
+  if (false) {
+    content += `<div class="notice"><strong>Browser storage is blocked on this computer.</strong> PurifyLog will still run, but records will disappear when this page is closed. You can still use Export JSON to save them.</div>`;
+  }
+
+  if (!d.constructs.length) {
+    content += `<div class="notice"><strong>New database.</strong> Start by creating a construct, or load the included demo records to explore the workflow. Demo data can be deleted afterwards.</div>`;
+  }
+
+  content += `<div class="grid-2">
+    <div class="panel">
+      <div class="panel-header"><h3>Recent purification lineages</h3></div>
+      <div class="panel-body">
+        ${recentPur.length ? `<div class="lineage">${recentPur.map(p => `
+          <div class="lineage-row">
+            <div class="path">${esc(p.purification_id)}</div>
+            <div class="meta">${esc(p.construct_target)} · ${esc(p.workflow_summary || 'No workflow summary')}${p.source_pool_code ? ` · from ${esc(p.source_pool_code)}`:''}</div>
+          </div>`).join('')}</div>` : `<div class="empty"><strong>No purification runs yet</strong>Create an expression batch, then start its purification.</div>`}
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-header"><h3>Recent pools</h3></div>
+      <div class="panel-body">
+        ${recentPools.length ? `<div class="lineage">${recentPools.map(p => `
+          <div class="lineage-row">
+            <div class="path">${esc(p.pool_id)}</div>
+            <div class="meta">${esc(p.label || 'Unlabelled pool')} · ${fmt(p.volume_ml)} mL · ${fmt(p.concentration_mg_ml)} mg/mL · yield ${fmt(p.yield_mg)} mg</div>
+          </div>`).join('')}</div>` : `<div class="empty"><strong>No pools yet</strong>Pool branching will appear here.</div>`}
+      </div>
+    </div>
+  </div>`;
+
+  const actions = !d.constructs.length ? `<button class="btn" data-action="demo">Load demo data</button><button class="btn primary" data-action="new-construct">New construct</button>` : `<button class="btn primary" data-action="new-construct">New construct</button>`;
+  return layout(content, 'Dashboard', actions);
+}
+
+function filteredConstructs() {
+  const q = state.search.trim().toLowerCase();
+  if (!q) return state.data.constructs;
+  return state.data.constructs.filter(c => [c.internal_id,c.target_name,c.source_organism,c.project,c.client,c.tag_fusion].some(v => String(v||'').toLowerCase().includes(q)));
+}
+
+function constructsHTML() {
+  const rows = filteredConstructs();
+  const content = `
+    <div class="toolbar">
+      <div class="search"><input id="searchBox" value="${esc(state.search)}" placeholder="Search construct, target, project, client…"></div>
+      <span class="muted">${rows.length} record${rows.length===1?'':'s'}</span>
+    </div>
+    <div class="panel">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Internal ID</th><th>Target / protein</th><th>Organism</th><th>Tag / fusion</th><th>Project</th><th></th></tr></thead>
+          <tbody>
+            ${rows.length ? rows.map(c => `<tr class="clickable">
+              <td><span class="code">${esc(c.internal_id)}</span></td>
+              <td><strong>${esc(c.target_name)}</strong><div class="muted">${esc(c.description || '')}</div></td>
+              <td>${val(c.source_organism)}</td>
+              <td>${val(c.tag_fusion)}</td>
+              <td>${val(c.project)}</td>
+              <td><button class="btn small" data-action="view-construct" data-id="${c.id}">Open</button></td>
+            </tr>`).join('') : `<tr><td colspan="6"><div class="empty"><strong>No constructs found</strong>Create the first construct registry entry.</div></td></tr>`}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+  return layout(content, 'Construct registry', `<button class="btn primary" data-action="new-construct">New construct</button>`);
+}
+
+function constructDetailHTML() {
+  const c = state.data.constructs.find(x => x.id === state.selectedConstruct);
+  if (!c) { state.selectedConstruct = null; return constructsHTML(); }
+  const expressions = state.data.expressions.filter(e => e.construct_id === c.id);
+  const plates = state.data.plates.filter(p => p.construct_id === c.id);
+  const def = [
+    ['Description',c.description],['Domain / boundaries',c.domain_boundaries],['Source organism',c.source_organism],['Plasmid / construct name',c.plasmid_name],
+    ['Vector backbone',c.vector_backbone],['Cloning sites',c.cloning_sites],['Antibiotic resistance',c.antibiotic_resistance],['Tag / fusion',c.tag_fusion],
+    ['N-terminal sequence',c.n_terminal_sequence],['C-terminal sequence',c.c_terminal_sequence],['Sequence length',c.sequence_length],['Molecular weight (kDa)',c.molecular_weight_kda],
+    ['Extinction coefficient',c.extinction_coefficient],['Theoretical pI',c.theoretical_pi],['Cleavage protease',c.cleavage_protease],['Cleavage site',c.cleavage_site],
+    ['Client / group',c.client],['Project / programme',c.project],['Processing notes',c.processing_notes],['Notes',c.notes],
+  ];
+  const content = `
+    <div class="detail-layout">
+      <div class="panel detail-card">
+        <div style="display:flex;justify-content:space-between;gap:12px;align-items:start;margin-bottom:18px">
+          <div><span class="code">${esc(c.internal_id)}</span><h3>${esc(c.target_name)}</h3></div>
+          <div><button class="btn small" data-action="edit-construct" data-id="${c.id}">Edit</button> <button class="btn small danger" data-action="delete-construct" data-id="${c.id}">Delete</button></div>
+        </div>
+        <dl class="definition">${def.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${val(v)}</dd>`).join('')}</dl>
+        ${c.sequence ? `<h4 style="margin:22px 0 8px">Expressed sequence</h4><div class="sequence-box">${esc(c.sequence)}</div>`:''}
+      </div>
+      <div class="panel">
+        <div class="panel-header"><h3>Expression lineage</h3><button class="btn small primary" data-action="new-expression" data-construct-id="${c.id}">Add batch</button></div>
+        <div class="panel-body">
+          ${expressions.length ? `<div class="lineage">${expressions.map(e=>`<div class="lineage-row"><div class="path">${esc(e.expression_id)}</div><div class="meta">${esc(e.source_plate_code||e.source_type||'Direct')} <span class="lineage-arrow">→</span> ${(e.starter_cultures||[]).length} starter(s) <span class="lineage-arrow">→</span> ${esc(e.host||'Host not set')} · ${fmt(e.culture_volume_l)} L ${esc(e.medium||'')} · ${e.pellet_tube_count??(e.pellet_mass_g?1:'?')} pellet tube(s) · ${esc(e.harvest_date||'No harvest date')}</div></div>`).join('')}</div>` : `<div class="empty"><strong>No expression batches</strong>Create a batch from this construct.</div>`}
+        </div>
+      </div>
+    </div>`;
+  return layout(content, `${c.internal_id} · ${c.target_name}`, `<button class="btn" data-action="back-constructs">Back</button><button class="btn primary" data-action="new-expression" data-construct-id="${c.id}">New expression batch</button>`);
+}
+
+function formatAntibiotics(e){
+  const arr=Array.isArray(e.antibiotics)?e.antibiotics:[];
+  if(!arr.length) return esc(e.antibiotic||'—');
+  return arr.map(a=>`${esc(a.name)}${a.concentration!==null&&a.concentration!==undefined&&a.concentration!==''?` <span class="muted">${esc(a.concentration)} ${esc(a.unit||'')}</span>`:''}`).join('<br>');
+}
+
+function expressionsHTML() {
+  const rows = state.data.expressions;
+  const content = `<div class="panel"><div class="table-wrap"><table>
+    <thead><tr><th>Expression ID</th><th>Construct</th><th>Source</th><th>Host</th><th>Main culture</th><th>Selection</th><th>Pellet tubes</th><th>Harvest</th><th></th></tr></thead>
+    <tbody>${rows.length ? rows.map(e=>`<tr>
+      <td><span class="code">${esc(e.expression_id)}</span></td>
+      <td><strong>${esc(e.construct_target)}</strong><div class="muted">${esc(e.construct_internal_id)}</div></td>
+      <td>${val(e.host)}</td><td>${fmt(e.culture_volume_l)} L<div class="muted">${esc(e.medium||'')}</div></td><td>${formatAntibiotics(e)}</td>
+      <td>${e.pellet_tube_count??(e.pellet_mass_g?1:'—')}<div class="muted">${e.pellet_mass_total_g!=null||e.pellet_mass_g!=null?`${fmt(e.pellet_mass_total_g??e.pellet_mass_g)} g total`:''}</div></td>
+      <td>${val(e.harvest_date)}</td>
+      <td><button class="btn small primary" data-action="new-purification" data-expression-id="${e.id}">Purify</button> <button class="btn small danger" data-action="delete-expression" data-id="${e.id}">Delete</button></td>
+    </tr>`).join('') : `<tr><td colspan="9"><div class="empty"><strong>No expression batches</strong>Create a construct first, then an expression batch.</div></td></tr>`}</tbody>
+  </table></div></div>`;
+  return layout(content, 'Expression batches', `<button class="btn primary" data-action="new-expression">New expression batch</button>`);
+}
+
+function purificationsHTML() {
+  const runs = state.data.purifications;
+  const content = `<div class="purification-list">
+    ${runs.length ? runs.map(p=>{
+      const ops = state.data.operations.filter(o=>o.purification_id===p.id);
+      const pools = state.data.pools.filter(po=>po.purification_id===p.id);
+      return `<div class="pur-card">
+        <div class="pur-head"><div><span class="code">${esc(p.purification_id)}</span><h4>${esc(p.construct_target)}</h4><div class="pur-meta">${esc(p.expression_id)} · ${esc(p.purification_date||'Date not set')}${p.source_pool_code?` · source ${esc(p.source_pool_code)}`:''}</div></div>
+        <div><span class="badge gray">${ops.length} operations</span> <span class="badge">${pools.length} pools</span> <button class="btn small" data-action="open-purification" data-id="${p.id}">Open</button></div></div>
+        <div class="pur-meta" style="margin-top:10px">${esc(p.workflow_summary||p.starting_material||'No workflow summary')}</div>
+      </div>`;
+    }).join('') : `<div class="panel"><div class="empty"><strong>No purification runs</strong>Create one from an expression batch.</div></div>`}
+  </div>`;
+  return layout(content, 'Purification runs', `<button class="btn primary" data-action="new-purification">New purification</button>`);
+}
+
+
+function prettyFieldLabel(key){
+  const names={
+    centrifugation_purpose:'Purpose',centrifuge_name:'Centrifuge',rotor:'Rotor',rcf_xg:'RCF',rpm:'RPM',temperature_c:'Temperature',duration_min:'Duration',starting_volume_ml:'Start volume',final_volume_ml:'Final volume',collection:'Collected',concentrator_device:'Concentrator',mwco_kda:'MWCO',
+    lysis_method:'Method',pressure_bar:'Pressure',cycles:'Cycles',additives:'Additives',
+    filtration_mode:'Mode',filter_type:'Filter',pore_size_um:'Pore size',
+    fplc_technique:'Technique',fplc_mode:'Mode',fplc_system:'System',column_name:'Column',column_manufacturer:'Manufacturer',column_legacy_brand:'Legacy brand',column_product_code:'Product code',column_volume_ml:'Column volume',pressure_limit_mpa:'Pressure reference',max_flow_rate_ml_min:'Maximum flow rate',method_base_unit:'Base unit',uv1_nm:'UV1',buffer_a:'Buffer A',buffer_b:'Buffer B',flow_rate_ml_min:'Flow rate',equilibration_cv:'Equilibration',wash_cv:'Wash',elution_mode:'Elution',gradient:'Gradient',fraction_type:'Fraction type',fractions:'Output',sample_application:'Sample application',
+    affinity_method:'Mode',resin:'Resin',iex_mode:'Exchange mode',ph:'pH',injection_volume_ml:'Injection volume',
+    exchange_method:'Method',source_buffer:'From buffer',destination_buffer:'To buffer',device:'Device',exchange_cycles:'Cycles',
+    analytics_method:'Assay',instrument:'Instrument',sample_fraction:'Sample',result:'Result',
+    storage_temperature_c:'Temperature',storage_location:'Location',aliquot_volume_ml:'Aliquot volume',freeze_method:'Freeze method',
+    custom_operation_name:'Operation',method:'Method',conditions:'Conditions',notes:'Notes',output:'Output'
+  };
+  return names[key] || key.replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase());
+}
+function prettyFieldValue(key,value){
+  if(value===null||value===undefined||value==='') return '';
+  const units={rcf_xg:' × g',rpm:' rpm',temperature_c:' °C',storage_temperature_c:' °C',duration_min:' min',starting_volume_ml:' mL',final_volume_ml:' mL',volume_ml:' mL',injection_volume_ml:' mL',aliquot_volume_ml:' mL',mwco_kda:' kDa',flow_rate_ml_min:' mL/min',equilibration_cv:' CV',wash_cv:' CV',pressure_bar:' bar',pressure_limit_mpa:' MPa',column_volume_ml:' mL',max_flow_rate_ml_min:' mL/min',uv1_nm:' nm',pore_size_um:' µm'};
+  return `${value}${units[key]||''}`;
+}
+function operationDisplayName(o){
+  if(o.operation_type==='Other / free text' && o.custom_operation_name) return o.custom_operation_name;
+  if(o.operation_type==='Centrifugation' && o.centrifugation_purpose) return `Centrifugation — ${o.centrifugation_purpose}`;
+  if(o.operation_type==='FPLC chromatography') return `FPLC — ${o.fplc_technique || 'chromatography'}`;
+  return o.operation_type || 'Operation';
+}
+function operationSummaryHTML(o){
+  if(o.operation_type==='FPLC chromatography'){
+    const method=o.fplc_method||{}; const phases=Array.isArray(method.phases)?method.phases:[]; const runs=Array.isArray(o.fplc_run_segments)?o.fplc_run_segments:[];
+    const phaseChips=phases.slice(0,8).map(p=>`<span class="op-detail-chip"><b>${esc(p.type||p.name||'Phase')}</b>${p.volume!==undefined&&p.volume!==''?`: ${esc(p.volume)} ${esc(p.unit||'')}`:''}</span>`).join('');
+    return `<div class="op-detail-grid"><span class="op-detail-chip"><b>System:</b> ${esc(o.fplc_system||'—')}</span><span class="op-detail-chip"><b>Column:</b> ${esc(o.column_name||'—')}</span><span class="op-detail-chip"><b>Method:</b> ${esc(method.method_name||o.method_name||'manual record')}</span><span class="op-detail-chip"><b>Run segments:</b> ${runs.length}</span>${runs.filter(r=>r.chromatogram).map(r=>chromMainPeakText(r.chromatogram)).filter(Boolean).slice(0,2).map(t=>`<span class="op-detail-chip"><b>Curve:</b> ${t}</span>`).join('')}</div>${phaseChips?`<div class="op-detail-grid" style="margin-top:6px">${phaseChips}</div>`:''}${o.notes?`<div class="muted" style="margin-top:7px">${esc(o.notes)}</div>`:''}`;
+  }
+  // Bookkeeping fields (IDs, attribution, timestamps) are shown in the history panel, not as operation details.
+  const hidden=new Set(['id','uid','_uid','purification_id','purification_code','operation_no','operation_type','created_at','updated_at','created_by','created_logged_at','last_edited_by','last_edited_at','custom_operation_name','notes','fplc_run_segments','fplc_method']);
+  const priority=['fplc_technique','fplc_mode','fplc_system','column_name','column_manufacturer','column_volume_ml','flow_rate_ml_min','max_flow_rate_ml_min','pressure_limit_mpa','buffer_a','buffer_b','equilibration_cv','wash_cv','gradient','fraction_type','fractions','centrifuge_name','rotor','rcf_xg','rpm','temperature_c','duration_min','concentrator_device','mwco_kda','collection','source_buffer','destination_buffer','analytics_method','result','storage_temperature_c','storage_location','method','conditions','output'];
+  const keys=[];
+  for(const k of priority) if(!hidden.has(k) && o[k]!==undefined && o[k]!==null && o[k]!=='') keys.push(k);
+  for(const k of Object.keys(o)) if(!hidden.has(k) && !keys.includes(k) && o[k]!==undefined && o[k]!==null && o[k]!=='') keys.push(k);
+  const shown=keys.slice(0,8);
+  const chips=shown.map(k=>`<span class="op-detail-chip"><b>${esc(prettyFieldLabel(k))}:</b> ${esc(prettyFieldValue(k,o[k]))}</span>`).join('');
+  return `<div class="op-detail-grid">${chips||'<span class="muted">No structured settings recorded.</span>'}</div>${o.notes?`<div class="muted" style="margin-top:7px">${esc(o.notes)}</div>`:''}`;
+}
+
+function purificationDetailHTML() {
+  const p = state.data.purifications.find(x=>x.id===state.selectedPurification);
+  if (!p) { state.selectedPurification=null; return purificationsHTML(); }
+  const ops = state.data.operations.filter(o=>o.purification_id===p.id).sort((a,b)=>a.operation_no-b.operation_no);
+  const pools = state.data.pools.filter(po=>po.purification_id===p.id);
+  const topPools = pools.filter(po=>!po.parent_pool_id);
+  const poolHTML = (po) => {
+    const children = pools.filter(c=>c.parent_pool_id===po.id);
+    const aliquotText=(po.aliquots||[]).length?`<div class="pool-meta">${po.aliquots.map(a=>`${esc(a.sample_code||`A${a.aliquot_no}`)}: ${fmt(a.volume_ml)} mL · ${esc(locationSummary(a.location||{}))}`).join('<br>')}</div>`:`<div class="pool-meta">${esc(locationSummary(po.location||{}))}</div>`;
+    return `<div class="pool ${po.parent_pool_id?'child':''}"><div class="pool-title"><span class="code">${esc(po.pool_id)}</span><span>${esc(po.label||'Pool')} <button class="btn ghost small" data-action="delete-pool" data-id="${po.id}">×</button></span></div><div class="pool-meta">${fmt(po.volume_ml)} mL · ${fmt(po.concentration_mg_ml)} mg/mL · yield ${fmt(po.yield_mg)} mg · ${esc(po.status||'')}</div><div class="pool-meta">${esc(po.buffer||'')}</div>${aliquotText}</div>${children.map(c=>poolHTML(c)).join('')}`;
+  };
+  const content = `
+    <div class="detail-layout">
+      <div>
+        <div class="panel detail-card" style="margin-bottom:18px">
+          <span class="code">${esc(p.purification_id)}</span><h3>${esc(p.construct_target)}</h3>
+          <div class="pur-meta">Expression: ${esc(p.expression_id)}${p.source_pool_code?` · branched from ${esc(p.source_pool_code)}`:''}</div>
+          <dl class="definition" style="margin-top:16px"><dt>Date</dt><dd>${val(p.purification_date)}</dd><dt>Starting material</dt><dd>${val(p.starting_material)}</dd><dt>Workflow</dt><dd>${val(p.workflow_summary)}</dd><dt>Current material location</dt><dd>${esc(locationSummary(p.location||{}))}</dd><dt>Notes</dt><dd>${val(p.notes)}</dd></dl>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><h3>Operations</h3><button class="btn small primary" data-action="new-operation" data-purification-id="${p.id}">Add operation</button></div>
+          <div class="panel-body">
+            ${ops.length ? ops.map(o=>`<div class="operation"><div class="op-num">${o.operation_no}</div><div><strong>${esc(operationDisplayName(o))}</strong><div class="muted">${esc(o.operation_type==='FPLC chromatography' ? [o.fplc_system,o.column_name,o.column_instance_label].filter(Boolean).join(' · ') : (o.column_name||o.centrifuge_name||o.method||''))}</div></div><div>${operationSummaryHTML(o)}<div style="margin-top:7px"><button class="btn ghost small" data-action="edit-operation" data-id="${o.id}">Edit</button> <button class="btn ghost small" data-action="delete-operation" data-id="${o.id}">Delete</button></div></div></div>`).join('') : `<div class="empty"><strong>No operations yet</strong>Add the purification steps in the order they were performed.</div>`}
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><h3>Pools & branches</h3><button class="btn small primary" data-action="new-pool" data-purification-id="${p.id}">Add pool</button></div>
+        <div class="panel-body">
+          ${pools.length ? `<div class="pool-tree">${topPools.map(po=>poolHTML(po)).join('')}</div>` : `<div class="empty"><strong>No pools recorded</strong>Create P01, then branch P02/P03 as needed.</div>`}
+        </div>
+      </div>
+    </div>`;
+  return layout(content, p.purification_id, `<button class="btn" data-action="back-purifications">Back</button><button class="btn danger" data-action="delete-purification" data-id="${p.id}">Delete run</button>`);
+}
+
+function librariesHTML() {
+  const cats = state.data.library_categories;
+  const content = `<div class="library-grid">${cats.map(cat=>{
+    const items = state.data.libraries.filter(i=>i.category===cat);
+    return `<div class="library-card"><h4>${esc(cat)} <button class="btn small" style="float:right" data-action="new-library" data-category="${esc(cat)}">Add</button></h4>
+      ${items.length ? items.map(i=>`<div class="library-item"><span>${esc(i.value)}</span><button class="btn ghost small" data-action="delete-library" data-id="${i.id}">×</button></div>`).join('') : `<div class="empty">No items</div>`}
+    </div>`;
+  }).join('')}</div>`;
+  return layout(content, 'Reusable libraries', `<button class="btn primary" data-action="new-library">Add library item</button>`);
+}
+
+
+function inventoryHTML(){
+  const samples=state.data.physical_samples||[];
+  const rows=samples.map(s=>{
+    const lineage=[s.construct_internal_id,s.plate_code,s.expression_id,s.pool_code].filter(Boolean).join(' → ');
+    const amount=s.amount_value!=null?`${fmt(s.amount_value)} ${esc(s.amount_unit||'')}`:'—';
+    return `<tr>
+      <td><span class="code">${esc(s.sample_code)}</span><div class="muted">${esc(s.label||'')}</div></td>
+      <td>${esc(s.sample_type)}</td><td>${esc(lineage||'—')}</td><td>${amount}</td>
+      <td>${esc(locationSummary(s.location||{}))}</td>
+      <td>${(s.location_history||[]).length}</td>
+      <td><button class="btn small" data-action="move-sample" data-id="${s.id}">Move / locate</button></td>
+    </tr>`;
+  }).join('');
+  const content=`<div class="notice"><strong>Physical sample inventory.</strong> Logical records such as constructs and pools may have several physical tubes/aliquots. Moving a sample creates location history instead of overwriting the previous location.</div>
+    <div class="panel"><div class="table-wrap"><table><thead><tr><th>Sample</th><th>Type</th><th>Lineage</th><th>Amount</th><th>Current location</th><th>Moves</th><th></th></tr></thead>
+    <tbody>${rows||`<tr><td colspan="7"><div class="empty"><strong>No physical samples yet</strong>Construct stocks, plates, pellet tubes and purification pools will appear here.</div></td></tr>`}</tbody></table></div></div>`;
+  return layout(content,'Sample inventory');
+}
+
+function labSetupHTML(){
+  const manufacturers=state.data.manufacturers||[], models=state.data.equipment_models||[], instances=state.data.equipment_instances||[];
+  const rotors=state.data.rotor_models||[], columns=state.data.column_models||[], columnInstances=state.data.column_instances||[];
+  const content=`
+  <div class="notice"><strong>Relational lab setup.</strong> A manufacturer exists once and can make equipment in several categories. Physical instrument/column instances are separate from their product models.</div>
+  <div class="grid-2">
+    <div class="panel"><div class="panel-header"><h3>Manufacturers</h3><button class="btn small" data-action="new-manufacturer">Add</button></div><div class="panel-body">
+      ${manufacturers.length?manufacturers.map(m=>`<div class="library-item"><span><strong>${esc(m.name)}</strong>${m.legacy_name?`<div class="muted">legacy: ${esc(m.legacy_name)}</div>`:''}</span></div>`).join(''):`<div class="empty">No manufacturers</div>`}
+    </div></div>
+    <div class="panel"><div class="panel-header"><h3>Equipment models</h3><button class="btn small" data-action="new-equipment-model">Add</button></div><div class="panel-body">
+      ${models.length?models.map(e=>`<div class="library-item"><span><strong>${esc(e.manufacturer)} — ${esc(e.model_name)}</strong><div class="muted">${esc(e.category)}</div></span></div>`).join(''):`<div class="empty">No equipment models</div>`}
+    </div></div>
+    <div class="panel"><div class="panel-header"><h3>Physical instruments</h3><button class="btn small" data-action="new-equipment-instance">Add</button></div><div class="panel-body">
+      ${instances.length?instances.map(e=>`<div class="library-item"><span><strong>${esc(e.label)}</strong><div class="muted">${esc(e.category)} · ${esc(locationSummary(e.location||{}))}</div></span></div>`).join(''):`<div class="empty">No physical instrument instances yet. Operations can still use model-level records.</div>`}
+    </div></div>
+    <div class="panel"><div class="panel-header"><h3>Centrifuge rotors</h3><button class="btn small" data-action="new-rotor-model">Add</button></div><div class="panel-body">
+      ${rotors.length?rotors.map(r=>`<div class="library-item"><span><strong>${esc(r.manufacturer)} — ${esc(r.name)}</strong><div class="muted">${esc(r.rotor_type||'')} ${r.capacity?`· ${esc(r.capacity)}`:''}</div></span></div>`).join(''):`<div class="empty">No rotors</div>`}
+    </div></div>
+    <div class="panel"><div class="panel-header"><h3>Chromatography column models</h3><button class="btn small" data-action="new-column-model">Add</button></div><div class="panel-body">
+      ${columns.length?columns.map(c=>`<div class="library-item"><span><strong>${esc(c.manufacturer)} — ${esc(c.name)}</strong><div class="muted">${esc(c.technique||'')} · ${fmt(c.volume)} mL${c.product_code?` · ${esc(c.product_code)}`:''}</div></span></div>`).join(''):`<div class="empty">No column models</div>`}
+    </div></div>
+    <div class="panel"><div class="panel-header"><h3>Physical columns</h3><button class="btn small" data-action="new-column-instance">Add</button></div><div class="panel-body">
+      ${columnInstances.length?columnInstances.map(c=>`<div class="library-item"><span><strong>${esc(c.label)}</strong><div class="muted">${esc(c.manufacturer)} ${esc(c.model_name)} · ${esc(locationSummary(c.location||{}))}</div></span></div>`).join(''):`<div class="empty">No physical columns registered yet.</div>`}
+    </div></div>
+  </div>`;
+  return layout(content,'Lab setup');
+}
+
+function render() {
+  if (!state.data) {
+    app.innerHTML = `<div style="padding:40px;font-family:system-ui">Loading PurifyLog…</div>`;
+    return;
+  }
+  let html;
+  if (state.page==='dashboard') html = dashboardHTML();
+  else if (state.page==='constructs') html = state.selectedConstruct ? constructDetailHTML() : constructsHTML();
+  else if (state.page==='plates') html = platesHTML();
+  else if (state.page==='expressions') html = expressionsHTML();
+  else if (state.page==='purifications') html = state.selectedPurification ? purificationDetailHTML() : purificationsHTML();
+  else if (state.page==='inventory') html = inventoryHTML();
+  else if (state.page==='labsetup') html = labSetupHTML();
+  else if (state.page==='reporting') html = reportingHTML();
+  else html = librariesHTML();
+  app.innerHTML = html;
+  bindEvents();
+  if(state.page==='reporting') bindReporting();
+}
+
+function input(name,label,value='',opts={}) {
+  const cls = `${opts.full?'field full':'field'} ${opts.readonly?'readonly-field':''}`.trim();
+  const type = opts.type || 'text';
+  const required = opts.required ? 'required' : '';
+  const step = opts.step ? `step="${opts.step}"` : '';
+  const list = opts.list ? `list="${opts.list}"` : '';
+  const id = opts.id ? `id="${esc(opts.id)}"` : '';
+  const readonly = opts.readonly ? 'readonly' : '';
+  const min = opts.min!==undefined ? `min="${esc(opts.min)}"` : '';
+  const max = opts.max!==undefined ? `max="${esc(opts.max)}"` : '';
+  const help = opts.help ? `<div class="help">${esc(opts.help)}</div>`:'';
+  return `<div class="${cls}"><label>${esc(label)}</label><input ${id} name="${esc(name)}" type="${type}" value="${esc(value ?? '')}" ${step} ${list} ${required} ${readonly} ${min} ${max}>${help}</div>`;
+}
+function textarea(name,label,value='',opts={}) {
+  return `<div class="field ${opts.full?'full':''}"><label>${esc(label)}</label><textarea name="${esc(name)}" class="${opts.sequence?'sequence':''}">${esc(value ?? '')}</textarea>${opts.help?`<div class="help">${esc(opts.help)}</div>`:''}</div>`;
+}
+function select(name,label,options,value='',opts={}) {
+  return `<div class="field ${opts.full?'full':''}"><label>${esc(label)}</label><select name="${esc(name)}"><option value="">${esc(opts.placeholder||'Select…')}</option>${options.map(o=>{
+    const ov = typeof o==='object'?o.value:o; const ol = typeof o==='object'?o.label:o;
+    return `<option value="${esc(ov)}" ${String(ov)===String(value)?'selected':''}>${esc(ol)}</option>`;
+  }).join('')}</select></div>`;
+}
+function datalist(id, category) {
+  const items = state.data.libraries.filter(i=>i.category===category);
+  return `<datalist id="${id}">${items.map(i=>`<option value="${esc(i.value)}"></option>`).join('')}</datalist>`;
+}
+
+
+function locationObjectFromFields(data,prefix){
+  const o={};
+  for(const k of ['site','storage_unit','compartment','shelf_rack','box','position','notes']){
+    const key=`${prefix}_${k}`;
+    if(data[key]!==undefined && data[key]!==null && String(data[key]).trim()!=='') o[k]=data[key];
+  }
+  return o;
+}
+function locationSummary(loc={}){
+  return [loc.site,loc.storage_unit,loc.compartment,loc.shelf_rack,loc.box,loc.position].filter(Boolean).join(' → ') || 'Location not recorded';
+}
+function locationFieldsHTML(prefix,loc={},title='Physical location'){
+  loc=loc||{};
+  return `<div class="location-box">
+    <div class="location-title">${esc(title)}</div>
+    <div class="location-grid">
+      ${input(`${prefix}_site`,'Site / lab',loc.site||'')}
+      ${input(`${prefix}_storage_unit`,'Storage unit',loc.storage_unit||'',{list:'storage-units',help:'e.g. -80°C Freezer 2, 4°C Fridge 1'})}
+      ${input(`${prefix}_compartment`,'Side / compartment',loc.compartment||'',{help:'e.g. left, right, upper drawer'})}
+      ${input(`${prefix}_shelf_rack`,'Shelf / rack',loc.shelf_rack||'')}
+      ${input(`${prefix}_box`,'Box',loc.box||'')}
+      ${input(`${prefix}_position`,'Position',loc.position||'',{help:'e.g. C4'})}
+      ${input(`${prefix}_notes`,'Location notes',loc.notes||'',{full:true})}
+    </div>
+  </div>`;
+}
+
+function constructStockRowsHTML(items=[]){
+  const arr=Array.isArray(items)&&items.length?items:[{stock_type:'Plasmid DNA',label:'',location:{}}];
+  return arr.map((s,i)=>`<div class="stock-row" data-stock-row>
+    <div class="stock-grid">
+      ${rawSelect(`stock_type_${i}`,'Stock / material type',['Plasmid DNA','Glycerol stock','DNA aliquot','Other'],s.stock_type||'Plasmid DNA')}
+      ${input(`stock_label_${i}`,'Stock label / tube ID',s.label||'')}
+      ${input(`stock_amount_${i}`,'Amount / concentration',s.amount||'')}
+      <div class="field"><label>&nbsp;</label><button type="button" class="btn ghost small" data-remove-stock="${i}">Remove</button></div>
+      ${input(`stock_site_${i}`,'Site / lab',s.location?.site||'')}
+      ${input(`stock_storage_unit_${i}`,'Storage unit',s.location?.storage_unit||'',{list:'storage-units'})}
+      ${input(`stock_compartment_${i}`,'Compartment / side',s.location?.compartment||'')}
+      ${input(`stock_shelf_rack_${i}`,'Shelf / rack',s.location?.shelf_rack||'')}
+      ${input(`stock_box_${i}`,'Box',s.location?.box||'')}
+      ${input(`stock_position_${i}`,'Position',s.location?.position||'')}
+    </div>
+  </div>`).join('');
+}
+
+function starterRowsHTML(items=[]){
+  const arr=Array.isArray(items)&&items.length?items:[];
+  return arr.map((s,i)=>`<div class="culture-stage-card" data-starter-row>
+    <div class="culture-stage-head"><strong>Starter / pre-inoculum ${i+1}</strong><button type="button" class="btn ghost small" data-remove-starter="${i}">Remove</button></div>
+    <div class="culture-stage-grid">
+      ${rawSelect(`starter_source_${i}`,'Source',['Plate / colony','Glycerol stock','Previous starter','Previous culture','Other'],s.source||'')}
+      ${input(`starter_host_${i}`,'Host / strain',s.host||'',{list:'hosts'})}
+      ${input(`starter_medium_${i}`,'Medium',s.medium||'',{list:'media'})}
+      ${input(`starter_volume_ml_${i}`,'Starter culture volume (mL)',s.volume_ml??'',{type:'number',step:'any'})}
+      ${input(`starter_inoculum_used_ml_${i}`,'Volume used to inoculate next stage (mL)',s.inoculum_used_ml??'',{type:'number',step:'any'})}
+      ${input(`starter_temperature_c_${i}`,'Growth temperature (°C)',s.temperature_c??'',{type:'number',step:'any'})}
+      ${input(`starter_growth_time_h_${i}`,'Growth time (h)',s.growth_time_h??'',{type:'number',step:'any'})}
+      ${input(`starter_notes_${i}`,'Notes',s.notes||'',{full:true})}
+    </div>
+  </div>`).join('');
+}
+
+
+function constructForm(c={}) {
+  return `<form id="modalForm"><div class="form-grid">
+    <div class="section-title">Identity</div>
+    ${input('internal_id','Internal construct ID',c.internal_id,{help:'Leave blank for automatic C0001-style ID.'})}
+    ${input('target_name','Target / protein name',c.target_name,{required:true})}
+    ${textarea('description','Construct description / domain / purpose',c.description,{full:true})}
+    ${input('domain_boundaries','Domain / boundaries',c.domain_boundaries)}
+    ${input('source_organism','Source organism',c.source_organism)}
+    <div class="section-title">Cloning & expression design</div>
+    ${input('plasmid_name','Plasmid / construct name',c.plasmid_name)}
+    ${input('vector_backbone','Vector backbone',c.vector_backbone)}
+    ${input('cloning_sites','Cloning sites / restriction enzymes',c.cloning_sites)}
+    ${input('antibiotic_resistance','Antibiotic resistance',c.antibiotic_resistance,{list:'antibiotics'})}
+    ${input('tag_fusion','Tag / fusion',c.tag_fusion)}
+    ${input('cleavage_protease','Cleavage protease',c.cleavage_protease)}
+    ${input('cleavage_site','Cleavage site',c.cleavage_site)}
+    ${textarea('processing_notes','Cleavage / processing notes',c.processing_notes,{full:true})}
+    <div class="section-title">Sequence & molecular properties</div>
+    ${textarea('sequence','Expressed sequence',c.sequence,{full:true,sequence:true,help:'Whitespace and non-letter characters are removed automatically.'})}
+    ${input('n_terminal_sequence','Exact N-terminal sequence',c.n_terminal_sequence)}
+    ${input('c_terminal_sequence','Exact C-terminal sequence',c.c_terminal_sequence)}
+    ${input('sequence_length','Sequence length',c.sequence_length,{type:'number'})}
+    ${input('molecular_weight_kda','Molecular weight (kDa)',c.molecular_weight_kda,{type:'number',step:'any'})}
+    ${input('extinction_coefficient','Extinction coefficient (M⁻¹ cm⁻¹)',c.extinction_coefficient,{type:'number',step:'any'})}
+    ${input('theoretical_pi','Theoretical pI',c.theoretical_pi,{type:'number',step:'any'})}
+    <div class="section-title">Physical construct stocks</div>
+    <div class="smart-note">The construct is the logical record. Physical plasmid/DNA/glycerol stocks can exist in more than one tube and location.</div>
+    <div id="constructStocks" class="stock-list">${constructStockRowsHTML(c.physical_stocks||[])}</div>
+    <div class="full"><button type="button" class="btn small" id="addConstructStockBtn">+ Add physical stock</button></div>
+
+    <div class="section-title">Tracking</div>
+    ${input('client','Client / collaborating group',c.client,{list:'clients'})}
+    ${input('project','Project / programme',c.project,{list:'projects'})}
+    ${textarea('notes','Notes',c.notes,{full:true})}
+    ${datalist('antibiotics','Antibiotics')}${datalist('clients','Clients')}${datalist('projects','Projects')}${datalist('storage-units','Storage units')}
+  </div></form>`;
+}
+
+function pelletMassFieldsHTML(count,currentMasses=[],currentLocations=[]){
+  count=Math.max(0,Math.min(24,Number(count)||0));
+  const masses=Array.isArray(currentMasses)?currentMasses:[];
+  const locs=Array.isArray(currentLocations)?currentLocations:[];
+  if(!count) return `<div class="smart-note">Enter how many pellet tubes / pools were stored. Each tube can then have its own mass and physical location.</div>`;
+  const cards=[];
+  for(let i=0;i<count;i++){
+    const l=locs[i]||{};
+    cards.push(`<div class="pellet-location-card">
+      <div class="pellet-title">Pellet tube ${i+1}</div>
+      <div class="pellet-location-grid">
+        ${input(`pellet_mass_tube_${i+1}_g`,'Pellet mass (g)',masses[i]??'',{type:'number',step:'any',min:'0'})}
+        ${input(`pellet_loc_site_${i+1}`,'Site / lab',l.site||'')}
+        ${input(`pellet_loc_storage_unit_${i+1}`,'Storage unit',l.storage_unit||'',{list:'storage-units'})}
+        ${input(`pellet_loc_compartment_${i+1}`,'Compartment / side',l.compartment||'')}
+        ${input(`pellet_loc_shelf_rack_${i+1}`,'Shelf / rack',l.shelf_rack||'')}
+        ${input(`pellet_loc_box_${i+1}`,'Box',l.box||'')}
+        ${input(`pellet_loc_position_${i+1}`,'Position',l.position||'')}
+      </div>
+    </div>`);
+  }
+  const total=masses.filter(x=>Number.isFinite(Number(x))).reduce((a,b)=>a+Number(b),0);
+  return `<div class="pellet-masses">${cards.join('')}</div><div class="pellet-total" id="pelletMassTotal">Total pellet mass: ${total?total.toFixed(2):'—'} g</div>`;
+}
+
+function antibioticRowsHTML(items=[]){
+  const arr=Array.isArray(items)&&items.length?items:[{name:'',concentration:'',unit:'µg/mL'}];
+  return arr.map((a,i)=>`<div class="antibiotic-row" data-antibiotic-row>
+    <div><label>Antibiotic ${i+1}</label><input name="antibiotic_name_${i}" value="${esc(a.name||'')}" list="antibiotics" placeholder="e.g. Kanamycin"></div>
+    <div><label>Concentration</label><input type="number" step="any" min="0" name="antibiotic_conc_${i}" value="${esc(a.concentration??'')}"></div>
+    <div><label>Unit</label><select name="antibiotic_unit_${i}">${['µg/mL','mg/mL','µM','mM','Other'].map(u=>`<option ${u===(a.unit||'µg/mL')?'selected':''}>${u}</option>`).join('')}</select></div>
+    <button type="button" class="btn ghost small" data-remove-antibiotic="${i}" title="Remove antibiotic">×</button>
+  </div>`).join('');
+}
+
+
+function plateForm(prefill={}) {
+  const constructs=state.data.constructs.map(c=>({value:c.id,label:`${c.internal_id} — ${c.target_name}`}));
+  let antibiotics=Array.isArray(prefill.antibiotics)?prefill.antibiotics:[];
+  return `<form id="modalForm"><div class="form-grid">
+    <div class="section-title">Plate / transformation record</div>
+    ${select('construct_id','Construct',constructs,prefill.construct_id,{placeholder:'Choose construct…'})}
+    ${rawSelect('plate_type','Plate type',['Transformation / selection plate','Streak plate','Expression test plate','Other'],prefill.plate_type||'Transformation / selection plate')}
+    ${input('host','Host / strain',prefill.host||'',{list:'hosts'})}
+    ${input('medium','Plate medium / agar',prefill.medium||'',{list:'media',help:'e.g. LB agar'})}
+    ${input('prepared_date','Prepared / transformation date',prefill.prepared_date||today(),{type:'date'})}
+    ${input('colony_source','Colony / source notes',prefill.colony_source||'',{help:'e.g. picked colony 4, transformation mix, re-streak from plate'})}
+
+    <div class="section-title">Plate selection antibiotics</div>
+    <div id="plateAntibioticRows" class="antibiotic-list">${antibioticRowsHTML(antibiotics).replaceAll('antibiotic_name_','plate_antibiotic_name_').replaceAll('antibiotic_conc_','plate_antibiotic_conc_').replaceAll('antibiotic_unit_','plate_antibiotic_unit_').replaceAll('data-antibiotic-row','data-plate-antibiotic-row').replaceAll('data-remove-antibiotic','data-remove-plate-antibiotic')}</div>
+    <div class="full"><button type="button" class="btn small" id="addPlateAntibioticBtn">+ Add antibiotic</button></div>
+
+    <div class="section-title">Physical plate location</div>
+    ${locationFieldsHTML('plate_location',prefill.location||{},'Where is the plate stored?')}
+    ${textarea('notes','Notes',prefill.notes||'',{full:true})}
+    ${datalist('hosts','Hosts')}${datalist('media','Media')}${datalist('antibiotics','Antibiotics')}${datalist('storage-units','Storage units')}
+  </div></form>`;
+}
+
+function bindPlateFormEvents(){
+  const holder=document.getElementById('plateAntibioticRows'), add=document.getElementById('addPlateAntibioticBtn');
+  if(!holder||!add) return;
+  const read=()=>[...holder.querySelectorAll('[data-plate-antibiotic-row]')].map((row,i)=>({
+    name:row.querySelector(`[name="plate_antibiotic_name_${i}"]`)?.value||'',
+    concentration:row.querySelector(`[name="plate_antibiotic_conc_${i}"]`)?.value||'',
+    unit:row.querySelector(`[name="plate_antibiotic_unit_${i}"]`)?.value||'µg/mL'
+  }));
+  const renderRows=arr=>{
+    let h=antibioticRowsHTML(arr.length?arr:[{name:'',concentration:'',unit:'µg/mL'}]);
+    h=h.replaceAll('antibiotic_name_','plate_antibiotic_name_').replaceAll('antibiotic_conc_','plate_antibiotic_conc_').replaceAll('antibiotic_unit_','plate_antibiotic_unit_').replaceAll('data-antibiotic-row','data-plate-antibiotic-row').replaceAll('data-remove-antibiotic','data-remove-plate-antibiotic');
+    holder.innerHTML=h;
+    holder.querySelectorAll('[data-remove-plate-antibiotic]').forEach(btn=>btn.onclick=()=>{const arr=read();arr.splice(Number(btn.dataset.removePlateAntibiotic),1);renderRows(arr);});
+  };
+  add.onclick=()=>{const arr=read();arr.push({name:'',concentration:'',unit:'µg/mL'});renderRows(arr);};
+  renderRows(read());
+}
+
+function platesHTML(){
+  const rows=state.data.plates;
+  const content=`<div class="panel"><div class="table-wrap"><table>
+    <thead><tr><th>Plate ID</th><th>Construct</th><th>Host</th><th>Medium</th><th>Selection</th><th>Location</th><th>Date</th><th></th></tr></thead>
+    <tbody>${rows.length?rows.map(p=>`<tr>
+      <td><span class="code">${esc(p.plate_id)}</span></td>
+      <td><strong>${esc(p.construct_internal_id)}</strong><div class="muted">${esc(p.construct_target)}</div></td>
+      <td>${val(p.host)}</td><td>${val(p.medium)}</td>
+      <td>${esc((p.antibiotics||[]).map(a=>a.name).filter(Boolean).join(' + ')||'—')}</td>
+      <td>${esc(locationSummary(p.location||{}))}</td>
+      <td>${val(p.prepared_date)}</td>
+      <td><button class="btn small danger" data-action="delete-plate" data-id="${p.id}">Delete</button></td>
+    </tr>`).join(''):`<tr><td colspan="8"><div class="empty"><strong>No plates recorded</strong>Plate/transform records are optional between construct and expression.</div></td></tr>`}</tbody>
+  </table></div></div>`;
+  return layout(content,'Plates / transformation',`<button class="btn primary" data-action="new-plate">New plate</button>`);
+}
+
+function expressionForm(prefill={}) {
+  const constructs=state.data.constructs.map(c=>({value:c.id,label:`${c.internal_id} — ${c.target_name}`}));
+  const plates=state.data.plates.map(p=>({value:p.id,label:`${p.plate_id} — ${p.construct_target} · ${p.host||'host not set'}`}));
+  const legacyMass=prefill.pellet_mass_g!==undefined&&prefill.pellet_mass_g!==null?Number(prefill.pellet_mass_g):null;
+  const masses=Array.isArray(prefill.pellet_masses_g)&&prefill.pellet_masses_g.length?prefill.pellet_masses_g:(legacyMass!==null?[legacyMass]:[]);
+  const pelletLocations=Array.isArray(prefill.pellet_locations)?prefill.pellet_locations:[];
+  const count=prefill.pellet_tube_count||masses.length||'';
+  let antibiotics=Array.isArray(prefill.antibiotics)?prefill.antibiotics:[];
+  if(!antibiotics.length&&prefill.antibiotic) antibiotics=String(prefill.antibiotic).split(/\s*\+\s*|\s*,\s*/).filter(Boolean).map(name=>({name,concentration:null,unit:'µg/mL'}));
+  const starters=Array.isArray(prefill.starter_cultures)?prefill.starter_cultures:[];
+
+  return `<form id="modalForm"><div class="form-grid">
+    <div class="section-title">Culture lineage</div>
+    ${select('construct_id','Construct',constructs,prefill.construct_id,{placeholder:'Choose construct…'})}
+    ${rawSelect('source_type','Expression source',['Plate / colony','Glycerol stock','Previous culture','Previous starter','Other / direct'],prefill.source_type||'',{id:'expressionSourceType'})}
+    ${select('source_plate_id','Source plate (optional)',plates,prefill.source_plate_id||'',{placeholder:'No plate / not applicable'})}
+    <div class="field"><label>Lineage</label><div class="help">Construct → optional Plate → optional Starter(s) → main Expression batch.</div></div>
+
+    <div class="section-title">Starter / pre-inoculum cultures</div>
+    <div class="smart-note">Add zero, one, or multiple starter stages. Record both the starter culture volume and the amount actually used to inoculate the next stage.</div>
+    <div id="starterRows" class="culture-stage-list">${starterRowsHTML(starters)}</div>
+    <div class="full"><button type="button" class="btn small" id="addStarterBtn">+ Add starter / pre-inoculum</button></div>
+
+    <div class="section-title">Main expression culture</div>
+    ${input('host','Expression host',prefill.host||'',{list:'hosts'})}
+    ${input('medium','Main expression medium',prefill.medium||'',{list:'media',help:'Separate from the starter medium; e.g. starter LB, expression TB.'})}
+    ${input('culture_volume_l','Main culture volume (L)',prefill.culture_volume_l||'',{type:'number',step:'any'})}
+
+    <div class="section-title">Selection antibiotics</div>
+    <div class="smart-note">One expression can use more than one antibiotic. Add as many as were actually used; concentration is optional if unknown.</div>
+    <div id="antibioticRows" class="antibiotic-list">${antibioticRowsHTML(antibiotics)}</div>
+    <div class="full"><button type="button" class="btn small" id="addAntibioticBtn">+ Add antibiotic</button></div>
+
+    ${input('induction','Induction',prefill.induction||'')}
+    ${input('temperature_c','Expression temperature (°C)',prefill.temperature_c||'',{type:'number',step:'any'})}
+    ${input('harvest_date','Harvest date',prefill.harvest_date||today(),{type:'date'})}
+
+    <div class="section-title">Harvested pellet tubes & storage</div>
+    ${input('pellet_tube_count','Number of pellet tubes / pools',count,{type:'number',step:'1',min:'0',max:'24',id:'pelletTubeCount',help:'Each tube receives an individual mass and storage location.'})}
+    <div class="field"><label>Pellet records</label><div class="help">These represent physical harvested pellet tubes, not just a total batch mass.</div></div>
+    <div id="pelletMassFields" class="full" style="display:contents">${pelletMassFieldsHTML(count,masses,pelletLocations)}</div>
+
+    ${textarea('notes','Notes',prefill.notes||'',{full:true})}
+    ${datalist('hosts','Hosts')}${datalist('media','Media')}${datalist('antibiotics','Antibiotics')}${datalist('storage-units','Storage units')}
+  </div></form>`;
+}
+function bindExpressionFormEvents(){
+  const countInput=document.getElementById('pelletTubeCount');
+  const holder=document.getElementById('pelletMassFields');
+  const antibioticHolder=document.getElementById('antibioticRows');
+  const addAntibiotic=document.getElementById('addAntibioticBtn');
+  const starterHolder=document.getElementById('starterRows');
+  const addStarter=document.getElementById('addStarterBtn');
+
+  const readAntibiotics=()=>{
+    if(!antibioticHolder) return [];
+    return [...antibioticHolder.querySelectorAll('[data-antibiotic-row]')].map(row=>({
+      name:row.querySelector('[name^="antibiotic_name_"]')?.value||'',
+      concentration:row.querySelector('[name^="antibiotic_conc_"]')?.value||'',
+      unit:row.querySelector('[name^="antibiotic_unit_"]')?.value||'µg/mL'
+    }));
+  };
+  const redrawAntibiotics=(arr)=>{
+    if(!antibioticHolder) return;
+    antibioticHolder.innerHTML=antibioticRowsHTML(arr.length?arr:[{name:'',concentration:'',unit:'µg/mL'}]);
+    antibioticHolder.querySelectorAll('[data-remove-antibiotic]').forEach(btn=>btn.onclick=()=>{
+      const arr=readAntibiotics(); arr.splice(Number(btn.dataset.removeAntibiotic),1); redrawAntibiotics(arr);
+    });
+  };
+  if(addAntibiotic) addAntibiotic.onclick=()=>{const arr=readAntibiotics();arr.push({name:'',concentration:'',unit:'µg/mL'});redrawAntibiotics(arr);};
+  redrawAntibiotics(readAntibiotics());
+
+  const readStarters=()=>{
+    if(!starterHolder) return [];
+    return [...starterHolder.querySelectorAll('[data-starter-row]')].map((row,i)=>({
+      source:row.querySelector(`[name="starter_source_${i}"]`)?.value||'',
+      host:row.querySelector(`[name="starter_host_${i}"]`)?.value||'',
+      medium:row.querySelector(`[name="starter_medium_${i}"]`)?.value||'',
+      volume_ml:row.querySelector(`[name="starter_volume_ml_${i}"]`)?.value||'',
+      inoculum_used_ml:row.querySelector(`[name="starter_inoculum_used_ml_${i}"]`)?.value||'',
+      temperature_c:row.querySelector(`[name="starter_temperature_c_${i}"]`)?.value||'',
+      growth_time_h:row.querySelector(`[name="starter_growth_time_h_${i}"]`)?.value||'',
+      notes:row.querySelector(`[name="starter_notes_${i}"]`)?.value||''
+    }));
+  };
+  const redrawStarters=(arr)=>{
+    if(!starterHolder) return;
+    starterHolder.innerHTML=starterRowsHTML(arr);
+    starterHolder.querySelectorAll('[data-remove-starter]').forEach(btn=>btn.onclick=()=>{
+      const arr=readStarters();arr.splice(Number(btn.dataset.removeStarter),1);redrawStarters(arr);
+    });
+  };
+  if(addStarter) addStarter.onclick=()=>{const arr=readStarters();arr.push({source:'',host:'',medium:'',volume_ml:'',inoculum_used_ml:'',temperature_c:'',growth_time_h:'',notes:''});redrawStarters(arr);};
+  redrawStarters(readStarters());
+
+  if(!countInput||!holder) return;
+
+  const currentPellets=()=>{
+    const n=Number(countInput.value||0), masses=[], locs=[];
+    for(let i=1;i<=n;i++){
+      const mass=document.querySelector(`[name="pellet_mass_tube_${i}_g"]`)?.value??'';
+      masses.push(mass===''?'':Number(mass));
+      const get=k=>document.querySelector(`[name="pellet_loc_${k}_${i}"]`)?.value||'';
+      locs.push({site:get('site'),storage_unit:get('storage_unit'),compartment:get('compartment'),shelf_rack:get('shelf_rack'),box:get('box'),position:get('position')});
+    }
+    return {masses,locs};
+  };
+  const updateTotal=()=>{
+    const nums=[...document.querySelectorAll('[name^="pellet_mass_tube_"]')].map(x=>Number(x.value)).filter(Number.isFinite);
+    const total=nums.reduce((a,b)=>a+b,0);
+    const out=document.getElementById('pelletMassTotal');
+    if(out) out.textContent=`Total pellet mass: ${nums.length?total.toFixed(2):'—'} g`;
+  };
+  const bindMassInputs=()=>document.querySelectorAll('[name^="pellet_mass_tube_"]').forEach(inp=>inp.oninput=updateTotal);
+  countInput.onchange=()=>{
+    const {masses,locs}=currentPellets();
+    holder.innerHTML=pelletMassFieldsHTML(countInput.value,masses,locs);
+    bindMassInputs();updateTotal();
+  };
+  countInput.oninput=countInput.onchange;
+  bindMassInputs();updateTotal();
+}
+
+function bindConstructFormEvents(){
+  const holder=document.getElementById('constructStocks');
+  const add=document.getElementById('addConstructStockBtn');
+  if(!holder||!add) return;
+  const read=()=>[...holder.querySelectorAll('[data-stock-row]')].map((row,i)=>({
+    stock_type:row.querySelector(`[name="stock_type_${i}"]`)?.value||'',
+    label:row.querySelector(`[name="stock_label_${i}"]`)?.value||'',
+    amount:row.querySelector(`[name="stock_amount_${i}"]`)?.value||'',
+    location:{
+      site:row.querySelector(`[name="stock_site_${i}"]`)?.value||'',
+      storage_unit:row.querySelector(`[name="stock_storage_unit_${i}"]`)?.value||'',
+      compartment:row.querySelector(`[name="stock_compartment_${i}"]`)?.value||'',
+      shelf_rack:row.querySelector(`[name="stock_shelf_rack_${i}"]`)?.value||'',
+      box:row.querySelector(`[name="stock_box_${i}"]`)?.value||'',
+      position:row.querySelector(`[name="stock_position_${i}"]`)?.value||''
+    }
+  }));
+  const redraw=arr=>{
+    holder.innerHTML=constructStockRowsHTML(arr);
+    holder.querySelectorAll('[data-remove-stock]').forEach(btn=>btn.onclick=()=>{const arr=read();arr.splice(Number(btn.dataset.removeStock),1);redraw(arr);});
+  };
+  add.onclick=()=>{const arr=read();arr.push({stock_type:'Plasmid DNA',label:'',amount:'',location:{}});redraw(arr);};
+  redraw(read());
+}
+
+function purificationForm(prefill={}) {
+  const exprs = state.data.expressions.map(e=>({value:e.id,label:`${e.expression_id} — ${e.construct_target}`}));
+  const selectedExpr = Number(prefill.expression_batch_id||0);
+  const pools = state.data.pools.filter(po=>{
+    if (!selectedExpr) return true;
+    const pur = state.data.purifications.find(p=>p.id===po.purification_id);
+    return pur && pur.expression_batch_id===selectedExpr;
+  }).map(po=>({value:po.id,label:`${po.pool_id} — ${po.label||'pool'}`}));
+  return `<form id="modalForm"><div class="form-grid">
+    ${select('expression_batch_id','Expression batch',exprs,prefill.expression_batch_id,{placeholder:'Choose expression lineage…'})}
+    ${select('source_pool_id','Optional source pool / branch',pools,prefill.source_pool_id,{placeholder:'Directly from expression / no parent pool'})}
+    ${input('purification_date','Purification date',prefill.purification_date||today(),{type:'date'})}
+    ${input('starting_material','Starting material',prefill.starting_material||'')}
+    ${textarea('workflow_summary','Workflow summary',prefill.workflow_summary||'',{full:true})}
+    ${textarea('notes','Notes',prefill.notes||'',{full:true})}
+  </div></form>`;
+}
+
+function operationTypeOptions(){
+  const fromLibrary = state.data.libraries.filter(i=>i.category==='Operation types').map(i=>i.value);
+  const preferred = [
+    'Cell lysis',
+    'Centrifugation',
+    'Filtration',
+    'FPLC chromatography',
+    'Buffer exchange / dialysis',
+    'QC / analytics',
+    'Storage',
+    'Other / free text'
+  ];
+  const legacy = new Set(['Affinity chromatography','Ion exchange','Size-exclusion chromatography','Desalting / buffer exchange']);
+  const combined=[...preferred,...fromLibrary.filter(x=>!preferred.includes(x) && !legacy.has(x))];
+  return [...new Set(combined)];
+}
+
+
+
+function operationInstrumentOptions(contextKey){
+  const category={centrifugation:'Centrifuge',fplc:'FPLC system',a280:'Spectrophotometer',lysis_sonication:'Sonicator',lysis_homogenisation:'Homogeniser'}[contextKey];
+  const instances=(state.data.equipment_instances||[]).filter(x=>!category||x.category===category).map(x=>x.label);
+  const models=(state.data.equipment_models||[]).filter(x=>!category||x.category===category).map(x=>x.label||`${x.manufacturer} ${x.model_name}`);
+  // Physical instrument instances come first. Model-only choices remain valid
+  // when the lab has not registered individual asset tags yet.
+  return [...new Set([...instances,...models])];
+}
+
+function instrumentRecordByLabel(contextKey,label){
+  const category={centrifugation:'Centrifuge',fplc:'FPLC system',a280:'Spectrophotometer',lysis_sonication:'Sonicator',lysis_homogenisation:'Homogeniser'}[contextKey];
+  const inst=(state.data.equipment_instances||[]).find(x=>x.label===label&&(!category||x.category===category));
+  const modelId=inst?.equipment_model_id;
+  const rec=(state.data.equipment_models||[]).find(x=>(modelId&&Number(x.id)===Number(modelId))||((x.label===label||`${x.manufacturer} ${x.model_name}`===label)&&(!category||x.category===category)));
+  if(!rec)return null;
+  const compat=(state.data.equipment_rotor_compatibility||[]).filter(x=>Number(x.equipment_model_id)===Number(rec.id)).map(x=>Number(x.rotor_model_id));
+  const rotors=(state.data.rotor_models||[]).filter(r=>compat.includes(Number(r.id))).map(r=>r.name);
+  return {...rec,model:rec.model_name,instance:inst||null,rotors:rotors.length?rotors:['Other']};
+}
+
+function instrumentLibraryValues(){
+  return state.data.libraries.filter(i=>i.category==='Instruments').map(i=>i.value);
+}
+function instrumentOptions(preferred=[]){
+  return [...new Set([...preferred,...instrumentLibraryValues()])];
+}
+
+function withCurrentOption(options,current){
+  if(current===undefined||current===null||String(current)==='') return options;
+  const vals=options.map(o=>String(typeof o==='object'?o.value:o));
+  if(vals.includes(String(current))) return options;
+  return [{value:current,label:`${current} — recorded / imported`},...options];
+}
+
+function rawSelect(name,label,options,value='',opts={}){
+  const id=opts.id?`id="${esc(opts.id)}"`:'';
+  return `<div class="field ${opts.full?'full':''}"><label>${esc(label)}</label><select ${id} name="${esc(name)}"><option value="">${esc(opts.placeholder||'Select…')}</option>${options.map(o=>{const ov=typeof o==='object'?o.value:o;const ol=typeof o==='object'?o.label:o;return `<option value="${esc(ov)}" ${String(ov)===String(value)?'selected':''}>${esc(ol)}</option>`;}).join('')}</select>${opts.help?`<div class="help">${esc(opts.help)}</div>`:''}</div>`;
+}
+
+
+// ---------------------------------------------------------------------------
+// FPLC COLUMN CATALOGUE
+// ---------------------------------------------------------------------------
+// This is intentionally a starter catalogue. User-defined entries from the
+// Columns library are appended automatically to every technique so the app
+// never becomes dependent on this hard-coded list.
+const FPLC_COLUMNS = [
+  // ---- AFFINITY: Cytiva / legacy GE Healthcare Life Sciences ----
+  {technique:'Affinity',name:'HisTrap HP, 1 ml',manufacturer:'Cytiva',legacy_brand:'GE Healthcare Life Sciences',volume:1,rec_flow:1,max_flow:4,pressure_limit_mpa:0.5,spec_kind:'hardware limit'},
+  {technique:'Affinity',name:'HisTrap HP, 5 ml',manufacturer:'Cytiva',legacy_brand:'GE Healthcare Life Sciences',volume:5,rec_flow:5,max_flow:20,pressure_limit_mpa:0.5,spec_kind:'hardware limit'},
+  {technique:'Affinity',name:'HisTrap IMAC FF, 1 ml',manufacturer:'Cytiva',legacy_brand:'GE Healthcare Life Sciences',volume:1,rec_flow:1,max_flow:4,pressure_limit_mpa:0.5,spec_kind:'hardware limit'},
+  {technique:'Affinity',name:'HisTrap IMAC FF, 5 ml',manufacturer:'Cytiva',legacy_brand:'GE Healthcare Life Sciences',volume:5,rec_flow:5,max_flow:20,pressure_limit_mpa:0.5,spec_kind:'hardware limit'},
+  {technique:'Affinity',name:'HiTrap Chelating HP, 1 ml',manufacturer:'Cytiva',legacy_brand:'GE Healthcare Life Sciences',volume:1,rec_flow:1,max_flow:4,pressure_limit_mpa:0.5,spec_kind:'hardware limit'},
+  {technique:'Affinity',name:'HiTrap Chelating HP, 5 ml',manufacturer:'Cytiva',legacy_brand:'GE Healthcare Life Sciences',volume:5,rec_flow:5,max_flow:20,pressure_limit_mpa:0.5,spec_kind:'hardware limit'},
+  {technique:'Affinity',name:'StrepTrap HP, 1 ml',manufacturer:'Cytiva',legacy_brand:'GE Healthcare Life Sciences',volume:1,rec_flow:1,max_flow:4,pressure_limit_mpa:0.5,spec_kind:'hardware limit'},
+  {technique:'Affinity',name:'StrepTrap HP, 5 ml',manufacturer:'Cytiva',legacy_brand:'GE Healthcare Life Sciences',volume:5,rec_flow:5,max_flow:20,pressure_limit_mpa:0.5,spec_kind:'hardware limit'},
+  {technique:'Affinity',name:'MBPTrap HP, 1 ml',manufacturer:'Cytiva',legacy_brand:'GE Healthcare Life Sciences',volume:1,rec_flow:1,max_flow:4,pressure_limit_mpa:0.5,spec_kind:'hardware limit'},
+  {technique:'Affinity',name:'MBPTrap HP, 5 ml',manufacturer:'Cytiva',legacy_brand:'GE Healthcare Life Sciences',volume:5,rec_flow:5,max_flow:20,pressure_limit_mpa:0.5,spec_kind:'hardware limit'},
+  {technique:'Affinity',name:'HiTrap Protein A HP, 1 ml',manufacturer:'Cytiva',legacy_brand:'GE Healthcare Life Sciences',volume:1,rec_flow:0.5,max_flow:4,pressure_limit_mpa:0.5,spec_kind:'hardware limit'},
+  {technique:'Affinity',name:'HiTrap Protein A HP, 5 ml',manufacturer:'Cytiva',legacy_brand:'GE Healthcare Life Sciences',volume:5,rec_flow:2.5,max_flow:20,pressure_limit_mpa:0.5,spec_kind:'hardware limit'},
+  {technique:'Affinity',name:'HiTrap Protein G HP, 1 ml',manufacturer:'Cytiva',legacy_brand:'GE Healthcare Life Sciences',volume:1,rec_flow:1,max_flow:4,pressure_limit_mpa:0.5,spec_kind:'hardware limit'},
+  {technique:'Affinity',name:'HiTrap Protein G HP, 5 ml',manufacturer:'Cytiva',legacy_brand:'GE Healthcare Life Sciences',volume:5,rec_flow:5,max_flow:20,pressure_limit_mpa:0.5,spec_kind:'hardware limit'},
+  {technique:'Affinity',name:'HiTrap Protein L, 1 ml',manufacturer:'Cytiva',legacy_brand:'GE Healthcare Life Sciences',volume:1,rec_flow:1,max_flow:4,pressure_limit_mpa:0.5,spec_kind:'hardware limit'},
+  {technique:'Affinity',name:'HiTrap Protein L, 5 ml',manufacturer:'Cytiva',legacy_brand:'GE Healthcare Life Sciences',volume:5,rec_flow:5,max_flow:20,pressure_limit_mpa:0.5,spec_kind:'hardware limit'},
+  {technique:'Affinity',name:'HiTrap NHS activated HP, 1 ml',manufacturer:'Cytiva',legacy_brand:'GE Healthcare Life Sciences',volume:1,rec_flow:1,max_flow:4,pressure_limit_mpa:0.5,spec_kind:'hardware limit'},
+  {technique:'Affinity',name:'HiTrap NHS activated HP, 5 ml',manufacturer:'Cytiva',legacy_brand:'GE Healthcare Life Sciences',volume:5,rec_flow:5,max_flow:20,pressure_limit_mpa:0.5,spec_kind:'hardware limit'},
+  {technique:'Affinity',name:'HiTrap Blue HP, 1 ml',manufacturer:'Cytiva',legacy_brand:'GE Healthcare Life Sciences',volume:1,rec_flow:1,max_flow:4,pressure_limit_mpa:0.5,spec_kind:'hardware limit'},
+  {technique:'Affinity',name:'HiTrap Blue HP, 5 ml',manufacturer:'Cytiva',legacy_brand:'GE Healthcare Life Sciences',volume:5,rec_flow:5,max_flow:20,pressure_limit_mpa:0.5,spec_kind:'hardware limit'},
+  {technique:'Affinity',name:'HiTrap Heparin HP, 1 ml',manufacturer:'Cytiva',legacy_brand:'GE Healthcare Life Sciences',volume:1,rec_flow:1,max_flow:4,pressure_limit_mpa:0.5,spec_kind:'hardware limit'},
+  {technique:'Affinity',name:'HiTrap Heparin HP, 5 ml',manufacturer:'Cytiva',legacy_brand:'GE Healthcare Life Sciences',volume:5,rec_flow:5,max_flow:20,pressure_limit_mpa:0.5,spec_kind:'hardware limit'},
+  {technique:'Affinity',name:'HiTrap Benzamidine FF (high sub), 1 ml',manufacturer:'Cytiva',legacy_brand:'GE Healthcare Life Sciences',volume:1,rec_flow:1,max_flow:4,pressure_limit_mpa:0.5,spec_kind:'hardware limit'},
+  {technique:'Affinity',name:'HiTrap Benzamidine FF (high sub), 5 ml',manufacturer:'Cytiva',legacy_brand:'GE Healthcare Life Sciences',volume:5,rec_flow:5,max_flow:20,pressure_limit_mpa:0.5,spec_kind:'hardware limit'},
+
+  // ---- ION EXCHANGE ----
+  {technique:'Ion exchange',name:'HiTrap Q HP, 1 ml',manufacturer:'Cytiva',legacy_brand:'GE Healthcare Life Sciences',volume:1,rec_flow:1,max_flow:4,pressure_limit_mpa:0.5,spec_kind:'hardware limit'},
+  {technique:'Ion exchange',name:'HiTrap Q HP, 5 ml',manufacturer:'Cytiva',legacy_brand:'GE Healthcare Life Sciences',volume:5,rec_flow:5,max_flow:20,pressure_limit_mpa:0.5,spec_kind:'hardware limit'},
+  {technique:'Ion exchange',name:'HiTrap SP HP, 1 ml',manufacturer:'Cytiva',legacy_brand:'GE Healthcare Life Sciences',volume:1,rec_flow:1,max_flow:4,pressure_limit_mpa:0.5,spec_kind:'hardware limit'},
+  {technique:'Ion exchange',name:'HiTrap SP HP, 5 ml',manufacturer:'Cytiva',legacy_brand:'GE Healthcare Life Sciences',volume:5,rec_flow:5,max_flow:20,pressure_limit_mpa:0.5,spec_kind:'hardware limit'},
+  {technique:'Ion exchange',name:'Mono Q 5/50 GL',manufacturer:'Cytiva',legacy_brand:'GE Healthcare Life Sciences',volume:1,rec_flow:1,max_flow:3,pressure_limit_mpa:4,spec_kind:'max pressure over column',rec_flow_note:'Cytiva range 0.5–3.0 mL/min; default set to 1.0'},
+  {technique:'Ion exchange',name:'Mono S 5/50 GL',manufacturer:'Cytiva',legacy_brand:'GE Healthcare Life Sciences',volume:1,rec_flow:1,max_flow:3,pressure_limit_mpa:4,spec_kind:'max pressure over column',rec_flow_note:'Cytiva range 0.5–3.0 mL/min; default set to 1.0'},
+
+  // ---- SIZE EXCLUSION ----
+  {technique:'Size-exclusion (SEC)',name:'Superdex 75 Increase 10/300 GL',manufacturer:'Cytiva',legacy_brand:'GE Healthcare Life Sciences',product_code:'29148721',volume:24,rec_flow:0.8,max_flow:1.6,pressure_limit_mpa:3.0,spec_kind:'typical pressure drop at max flow'},
+  {technique:'Size-exclusion (SEC)',name:'Superdex 200 Increase 10/300 GL',manufacturer:'Cytiva',legacy_brand:'GE Healthcare Life Sciences',product_code:'28990944',volume:24,rec_flow:0.75,max_flow:1.8,pressure_limit_mpa:3.0,spec_kind:'typical pressure drop at max flow'},
+  {technique:'Size-exclusion (SEC)',name:'Superose 6 Increase 10/300 GL',manufacturer:'Cytiva',legacy_brand:'GE Healthcare Life Sciences',volume:24,rec_flow:0.5,max_flow:1.5,pressure_limit_mpa:3.0,spec_kind:'typical pressure drop at max flow'},
+  {technique:'Size-exclusion (SEC)',name:'HiLoad 16/600 Superdex 75 pg',manufacturer:'Cytiva',legacy_brand:'GE Healthcare Life Sciences',product_code:'28989333',volume:120,rec_flow:1.0,max_flow:1.7,pressure_limit_mpa:0.3,spec_kind:'maximum operating pressure'},
+  {technique:'Size-exclusion (SEC)',name:'HiLoad 16/600 Superdex 200 pg',manufacturer:'Cytiva',legacy_brand:'GE Healthcare Life Sciences',product_code:'28989335',volume:120,rec_flow:1.0,max_flow:1.7,pressure_limit_mpa:0.3,spec_kind:'maximum operating pressure'},
+
+  // ---- DESALTING ----
+  {technique:'Desalting',name:'HiTrap Desalting, 5 ml',manufacturer:'Cytiva',legacy_brand:'GE Healthcare Life Sciences',product_code:'29048684',volume:5,rec_flow:2,max_flow:null,pressure_limit_mpa:null,spec_kind:'2 mL/min example flow in Cytiva application; enter column pressure setting'},
+  {technique:'Desalting',name:'HiPrep 26/10 Desalting',manufacturer:'Cytiva',legacy_brand:'GE Healthcare Life Sciences',product_code:'17508701',volume:53,rec_flow:9,max_flow:null,pressure_limit_mpa:null,spec_kind:'9 mL/min example flow in Cytiva application; enter column pressure setting'},
+
+  // ---- HIC ----
+  {technique:'Hydrophobic interaction (HIC)',name:'HiTrap Phenyl HP, 1 ml',manufacturer:'Cytiva',legacy_brand:'GE Healthcare Life Sciences',volume:1,rec_flow:1,max_flow:4,pressure_limit_mpa:0.5,spec_kind:'hardware limit'},
+  {technique:'Hydrophobic interaction (HIC)',name:'HiTrap Phenyl HP, 5 ml',manufacturer:'Cytiva',legacy_brand:'GE Healthcare Life Sciences',volume:5,rec_flow:5,max_flow:20,pressure_limit_mpa:0.5,spec_kind:'hardware limit'},
+  {technique:'Hydrophobic interaction (HIC)',name:'HiTrap Butyl HP, 1 ml',manufacturer:'Cytiva',legacy_brand:'GE Healthcare Life Sciences',volume:1,rec_flow:1,max_flow:4,pressure_limit_mpa:0.5,spec_kind:'hardware limit'},
+  {technique:'Hydrophobic interaction (HIC)',name:'HiTrap Butyl HP, 5 ml',manufacturer:'Cytiva',legacy_brand:'GE Healthcare Life Sciences',volume:5,rec_flow:5,max_flow:20,pressure_limit_mpa:0.5,spec_kind:'hardware limit'}
+];
+
+function fplcTechniques(){
+  return [
+    'Affinity',
+    'Ion exchange',
+    'Size-exclusion (SEC)',
+    'Desalting',
+    'Hydrophobic interaction (HIC)',
+    'Mixed-mode / multimodal',
+    'Other'
+  ];
+}
+
+function fplcColumnOptions(technique){
+  const catalogue=(state.data.column_models||[]).filter(x=>!technique||x.technique===technique).map(x=>({value:x.name,label:`${x.manufacturer} — ${x.name}`}));
+  const library=state.data.libraries.filter(x=>x.category==='Columns').map(x=>({value:x.value,label:`Custom / library — ${x.value}`}));
+  const seen=new Set();return [...catalogue,...library].filter(x=>{if(seen.has(x.value))return false;seen.add(x.value);return true;}).sort((a,b)=>a.label.localeCompare(b.label));
+}
+function fplcColumnRecord(name){return (state.data.column_models||[]).find(x=>x.name===name)||null;}
+
+
+function defaultFplcPhases(){
+  return [
+    {type:'Method Settings',name:'Method Settings',source:'manual'},
+    {type:'Equilibration',name:'Equilibration',source:'manual',volume:'',unit:'CV',percent_b:0},
+    {type:'Sample Application',name:'Sample Application',source:'manual',sample_application:'Sample pump'},
+    {type:'Column Wash',name:'Column Wash',source:'manual',volume:'',unit:'CV',percent_b:0},
+    {type:'Elution',name:'Elution',source:'manual',elution_mode:'Linear gradient',start_b:0,target_b:100,length:'',unit:'CV'},
+    {type:'Equilibration',name:'Equilibration',source:'manual',volume:'',unit:'CV',percent_b:0}
+  ];
+}
+function legacyFplcMethod(current={}){
+  const phases=defaultFplcPhases();
+  if(current.equilibration_cv) phases[1].volume=current.equilibration_cv;
+  if(current.wash_cv) phases[3].volume=current.wash_cv;
+  if(current.elution_mode) phases[4].elution_mode=current.elution_mode;
+  if(current.gradient) phases[4].notes=current.gradient;
+  return {entry_mode:'manual',detail_level:'basic',method_name:current.method_name||'',phases};
+}
+function fplcMethodFromCurrent(current={}){
+  return current.fplc_method&&typeof current.fplc_method==='object' ? structuredClone(current.fplc_method) : legacyFplcMethod(current);
+}
+function fplcPhaseTypes(){return ['Method Settings','Equilibration','Sample Application','Column Wash','Elution','Re-equilibration','CIP / Cleaning','Column storage','Other'];}
+function fplcPhaseCardHTML(p={},i=0){
+  const type=p.type||'Other'; const source=p.source||'manual';
+  const common=`
+    <div class="phase-advanced field"><label>Use method flow?</label><select name="phase_use_method_flow"><option value="yes" ${(p.use_method_flow??'yes')==='yes'?'selected':''}>Yes</option><option value="no" ${p.use_method_flow==='no'?'selected':''}>No — override</option></select></div>
+    <div class="phase-advanced field"><label>Flow override (mL/min)</label><input type="number" step="any" name="phase_flow_override" value="${esc(p.flow_override??'')}"></div>`;
+  let specific='';
+  if(type==='Method Settings') specific=`
+    <div class="smart-note">Global settings are defined above. This phase is retained explicitly so the saved method mirrors the Method Editor structure.</div>
+    ${input('phase_method_note','Method settings note',p.method_note||'',{full:true})}`;
+  else if(type==='Equilibration'||type==='Re-equilibration') specific=`
+    ${input('phase_volume','Equilibration volume',p.volume??'',{type:'number',step:'any'})}
+    ${rawSelect('phase_unit','Unit',['CV','mL','min'],p.unit||'CV')}
+    ${input('phase_percent_b','% Buffer B',p.percent_b??0,{type:'number',step:'any',min:0,max:100})}
+    <div class="phase-advanced field"><label>Endpoint mode</label><select name="phase_endpoint_mode"><option ${p.endpoint_mode!=='Until stable'?'selected':''}>Fixed volume/time</option><option ${p.endpoint_mode==='Until stable'?'selected':''}>Until stable</option></select></div>
+    <div class="phase-advanced field"><label>Stability signal</label><select name="phase_stability_signal">${['UV','Conductivity','pH','Other'].map(x=>`<option ${p.stability_signal===x?'selected':''}>${x}</option>`).join('')}</select></div>
+    ${input('phase_max_volume','Maximum volume (optional)',p.max_volume??'',{type:'number',step:'any'})}`;
+  else if(type==='Sample Application') specific=`
+    ${rawSelect('phase_sample_application','Application route',['Sample pump','Loop','Superloop','Manual injection','Other'],p.sample_application||'')}
+    ${input('phase_sample_volume','Sample volume (mL)',p.sample_volume??'',{type:'number',step:'any'})}
+    ${input('phase_percent_b','% Buffer B',p.percent_b??0,{type:'number',step:'any',min:0,max:100})}
+    <div class="phase-advanced field"><label>Collect during loading?</label><select name="phase_collect">${['No / waste','Flow-through (FT)','Fixed fractions','Outlet'].map(x=>`<option ${p.collect===x?'selected':''}>${x}</option>`).join('')}</select></div>
+    ${input('phase_fraction_volume','Fraction volume (mL)',p.fraction_volume??'',{type:'number',step:'any'})}
+    ${input('phase_pressure_limit','Sample pressure limit (MPa)',p.pressure_limit??'',{type:'number',step:'any'})}`;
+  else if(type==='Column Wash') specific=`
+    ${input('phase_volume','Wash volume',p.volume??'',{type:'number',step:'any'})}
+    ${rawSelect('phase_unit','Unit',['CV','mL','min'],p.unit||'CV')}
+    ${input('phase_percent_b','% Buffer B',p.percent_b??0,{type:'number',step:'any',min:0,max:100})}
+    <div class="phase-advanced field"><label>Collect wash?</label><select name="phase_collect">${['No / waste','Wash pool','Fixed fractions','Outlet'].map(x=>`<option ${p.collect===x?'selected':''}>${x}</option>`).join('')}</select></div>
+    ${input('phase_fraction_volume','Fraction volume (mL)',p.fraction_volume??'',{type:'number',step:'any'})}`;
+  else if(type==='Elution') specific=`
+    ${rawSelect('phase_elution_mode','Elution mode',['Isocratic','Step','Linear gradient','Multi-segment gradient','Other'],p.elution_mode||'Linear gradient')}
+    ${input('phase_start_b','Start %B',p.start_b??0,{type:'number',step:'any',min:0,max:100})}
+    ${input('phase_target_b','Target %B',p.target_b??100,{type:'number',step:'any',min:0,max:100})}
+    ${input('phase_length','Gradient / elution length',p.length??'',{type:'number',step:'any'})}
+    ${rawSelect('phase_unit','Unit',['CV','mL','min'],p.unit||'CV')}
+    ${input('phase_fraction_volume','Fraction volume (mL)',p.fraction_volume??'',{type:'number',step:'any'})}
+    <div class="phase-advanced field full"><label>Gradient segments / advanced elution</label><textarea name="phase_gradient_segments" rows="3" placeholder="Optional. One segment per line, e.g. 0→20%B / 5 CV / linear">${esc(p.gradient_segments||'')}</textarea><div class="help">Kept as structured-ready text in this prototype; the final relational version will use child gradient-segment records.</div></div>`;
+  else if(type==='CIP / Cleaning'||type==='Column storage') specific=`
+    ${input('phase_solution','Solution / buffer',p.solution||'',{list:'buffers'})}
+    ${input('phase_volume','Volume',p.volume??'',{type:'number',step:'any'})}
+    ${rawSelect('phase_unit','Unit',['CV','mL','min'],p.unit||'CV')}
+    ${input('phase_contact_time','Contact / hold time (min)',p.contact_time??'',{type:'number',step:'any'})}`;
+  else specific=`${textarea('phase_notes','Phase details',p.notes||'',{full:true})}`;
+
+  return `<div class="phase-card" data-phase-card data-source="${esc(source)}">
+    <div class="phase-head"><div class="phase-index">${i+1}</div><div><div class="phase-name">${esc(p.name||type)}</div><div class="phase-source">${esc(type)} · ${esc(source)}</div></div>
+      <select name="phase_type" class="phase-type-select">${fplcPhaseTypes().map(x=>`<option ${x===type?'selected':''}>${x}</option>`).join('')}</select>
+      <div class="phase-controls"><button type="button" class="btn ghost small" data-phase-up>↑</button><button type="button" class="btn ghost small" data-phase-down>↓</button><button type="button" class="btn ghost small" data-phase-remove>×</button></div></div>
+    <div class="phase-body"><input type="hidden" name="phase_source" value="${esc(source)}">${specific}${common}${textarea('phase_notes_general','Notes',p.notes_general||'',{full:true})}</div>
+  </div>`;
+}
+function fplcPhaseListHTML(phases=[]){return (phases.length?phases:defaultFplcPhases()).map((p,i)=>fplcPhaseCardHTML(p,i)).join('');}
+
+// ---------------------------------------------------------------------------
+// CHROMATOGRAMS (any brand): summary chips, small SVG preview, peak table
+// ---------------------------------------------------------------------------
+function chromNum(v,d=2){if(v===null||v===undefined||v==='')return '—';const n=Number(v);if(!isFinite(n))return esc(v);return Math.abs(n)>=100?n.toFixed(0):Math.abs(n)>=10?n.toFixed(1):n.toFixed(d);}
+function chromMainPeakText(ch){
+  if(!ch)return '';
+  const u=ch.main_uv?.x_unit||ch.x_unit||'';
+  const e=ch.main_elution_peak;
+  if(e) return `Elution peak ${chromNum(e.position)} ${esc(u)} at ${chromNum(e.percent_b,1)}% B`;
+  const m=ch.main_peak; if(m) return `Main peak ${chromNum(m.position)} ${esc(u)} (${chromNum(m.height,1)} mAU)`;
+  return '';
+}
+function chromChipsHTML(ch){
+  if(!ch)return '';
+  const u=ch.main_uv?.x_unit||ch.x_unit||'';
+  const wl=ch.main_uv?.wavelength_nm?` ${ch.main_uv.wavelength_nm} nm`:'';
+  const chips=[];
+  const main=chromMainPeakText(ch); if(main)chips.push(main);
+  if(ch.main_elution_peak&&ch.main_peak&&ch.main_peak.position!==ch.main_elution_peak.position)chips.push(`Tallest peak ${chromNum(ch.main_peak.position)} ${esc(u)}`);
+  chips.push(`${(ch.peaks||[]).length} peak${(ch.peaks||[]).length===1?'':'s'} found`);
+  if(ch.main_uv)chips.push(`UV${wl} max ${chromNum(ch.main_uv.max,1)} mAU${ch.main_uv.converted_from_AU?' (from AU)':''}`);
+  if(ch.fractions)chips.push(`${ch.fractions.count} fraction marks ${esc(ch.fractions.first)}–${esc(ch.fractions.last)}`);
+  if(ch.x_end!=null)chips.push(`Run ${chromNum(ch.x_start)}–${chromNum(ch.x_end)} ${esc(ch.x_unit||'')}`);
+  return `<div class="method-summary chrom-chips">${chips.map(c=>`<span>${c}</span>`).join('')}<span title="${esc(ch.vendor_hint||'')}">${esc(ch.vendor_hint||ch.format||'')}</span></div>`;
+}
+function chromSvg(ch,opts={}){
+  // Lines are drawn in a stretchable SVG; text sits in HTML on top of it, so
+  // labels stay readable at any width (phone or desktop).
+  const t=ch?.trace||[]; if(t.length<2)return '';
+  const W=600,H=130,P={l:0,r:0,t:14,b:2};
+  const xs=t.map(p=>p[0]),ys=t.map(p=>p[1]);
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const sx=x=>P.l+(x-x0)/((x1-x0)||1)*(W-P.l-P.r), sy=y=>H-P.b-(y-y0)/((y1-y0)||1)*(H-P.t-P.b);
+  const pct=(v,max)=>`${Math.max(0,Math.min(100,v/max*100)).toFixed(2)}%`;
+  const line=t.map(p=>`${sx(p[0]).toFixed(1)},${sy(p[1]).toFixed(1)}`).join(' ');
+  let sec='';
+  const st=ch.secondary_trace?.points||[];
+  if(st.length>1){const sy0=Math.min(...st.map(p=>p[1])),sy1=Math.max(...st.map(p=>p[1]));const ssy=y=>H-P.b-(y-sy0)/((sy1-sy0)||1)*(H-P.t-P.b);
+    sec=`<polyline class="chrom-secondary" points="${st.filter(p=>p[0]>=x0&&p[0]<=x1).map(p=>`${sx(p[0]).toFixed(1)},${ssy(p[1]).toFixed(1)}`).join(' ')}"/>`;}
+  const fr=(ch.fractions?.marks||[]).filter(m=>m[0]>=x0&&m[0]<=x1).map(m=>`<line class="chrom-frac" x1="${sx(m[0]).toFixed(1)}" x2="${sx(m[0]).toFixed(1)}" y1="${H}" y2="${H-6}"/>`).join('');
+  const base=ch.main_uv?.baseline||0;
+  const pk=(ch.peaks||[]).map(p=>`<line class="chrom-peak" x1="${sx(p.position).toFixed(1)}" x2="${sx(p.position).toFixed(1)}" y1="${sy(p.apex??(p.height+base)).toFixed(1)}" y2="${H}"/>`).join('');
+  const labels=(ch.peaks||[]).map(p=>`<span class="chrom-label peak" style="left:${Math.min(96,Math.max(4,sx(p.position)/W*100)).toFixed(2)}%;top:${pct(sy(p.apex??(p.height+base)),H)}">${chromNum(p.position,1)}</span>`).join('');
+  const u=ch.main_uv?.x_unit||ch.x_unit||'';
+  const label=`${ch.main_uv?.name||'UV'} chromatogram from ${chromNum(x0)} to ${chromNum(x1)} ${u}. ${chromMainPeakText(ch)}`;
+  return `<div class="chrom-plot" role="img" aria-label="${esc(label)}">
+    <svg class="chrom-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true" focusable="false">${sec}<polyline class="chrom-uv" points="${line}"/>${fr}${pk}</svg>
+    ${labels}
+  </div>
+  <div class="chrom-axis-row"><span>${chromNum(x0)}</span><span>${esc(u)}</span><span>${chromNum(x1)}</span></div>
+  <div class="chrom-legend"><span class="k uv"></span>${esc(ch.main_uv?.name||'UV')} (mAU)${st.length>1?` <span class="k sec"></span>${esc(ch.secondary_trace.kind)} (${esc(ch.secondary_trace.unit||'')}, own scale)`:''}${(ch.fractions?.marks||[]).length?' · ticks at the bottom = fraction marks':''}</div>`;
+}
+function chromPeakTableHTML(ch){
+  const peaks=ch?.peaks||[]; if(!peaks.length)return '';
+  const u=ch.main_uv?.x_unit||ch.x_unit||'';
+  const hasB=peaks.some(p=>p.percent_b_at_apex!=null),hasC=peaks.some(p=>p.conductivity_at_apex!=null);
+  return `<details class="chrom-peaks"><summary>Peak list (approximate)</summary><div class="table-wrap"><table class="data-table"><thead><tr><th>Apex (${esc(u)})</th><th>Height (mAU above baseline)</th><th>Width at half height (${esc(u)})</th>${hasB?'<th>%B at apex</th>':''}${hasC?'<th>Conductivity at apex (mS/cm)</th>':''}</tr></thead><tbody>
+    ${peaks.map(p=>`<tr><td>${chromNum(p.position)}</td><td>${chromNum(p.height,1)}</td><td>${chromNum(p.width_half_height)}</td>${hasB?`<td>${chromNum(p.percent_b_at_apex,1)}</td>`:''}${hasC?`<td>${chromNum(p.conductivity_at_apex)}</td>`:''}</tr>`).join('')}
+  </tbody></table></div><p class="muted-note">Found by PurifyLog from the exported curve: local maxima rising at least 5% of the UV range above their surroundings. Use them to search and compare runs; for quantitation use the integration in the instrument software.${(ch.instrument_peaks||[]).length?` The file also carries ${ch.instrument_peaks.length} peaks integrated by the instrument software.`:''}</p></details>`;
+}
+
+function fplcRunSegmentsHTML(segments=[]){
+  if(!segments.length) return `<div class="smart-note">No execution segments recorded. This is completely valid: add a manual segment if you know a run occurred but no instrument file is available, or import the result files when they can be exported.</div>`;
+  return segments.map((s,i)=>`<div class="run-segment" data-run-segment="${i}">
+    <div class="run-segment-head"><div><div class="filename">${esc(s.filename||`Manual run segment ${i+1}`)}</div><div class="run-meta">${[s.result_name,s.system_name,s.instrument_configuration,s.column_name,s.technique].filter(Boolean).map(esc).join(' · ')}</div></div><button type="button" class="btn ghost small" data-remove-run="${i}">×</button></div>
+    <div class="form-grid" style="margin-top:8px">
+      ${rawSelect(`run_role_${i}`,'Relationship to FPLC operation',['Primary execution','Continuation / restart','Recovery / resumed material','Re-run','Repeat / replicate','Other'],s.segment_role||'Primary execution')}
+      ${rawSelect(`run_status_${i}`,'Execution status',['Unknown','Completed','Paused / resumed','Manually stopped','Aborted / failed','Partial','Other'],s.execution_status||'Unknown')}
+      ${input(`run_start_${i}`,'Start date/time',s.start_time||'',{type:'text',help:'Manual entry is fine; imported timestamp shown when available.'})}
+      ${input(`run_pause_count_${i}`,'Pause count',s.pause_count??'',{type:'number',step:'1',min:'0'})}
+      ${textarea(`run_notes_${i}`,'Segment / interruption notes',s.notes||'',{full:true})}
+    </div>
+    <div class="method-summary">${(s.phase_names||[]).slice(0,10).map(x=>`<span>${esc(x)}</span>`).join('')}</div>
+    ${s.chromatogram?`<div class="chrom-box">${chromSvg(s.chromatogram)}${chromChipsHTML(s.chromatogram)}${chromPeakTableHTML(s.chromatogram)}</div>`:''}
+    ${s.status_message?`<div class="run-meta">${esc(s.status_message)}</div>`:''}
+    <div class="run-meta"><span class="provenance-badge">${esc(s.import_status||'manual')}</span>${s.result_state?` · UNICORN state: ${esc(s.result_state)}`:''}${s.chromatogram&&s.chromatogram_file?` · curves: ${esc(s.chromatogram_file)}`:''}${s.manual_event_count!=null?` · ${esc(s.manual_event_count)} manual events`:''}${s.sha256?` · SHA-256 ${esc(s.sha256.slice(0,16))}…`:''}</div>
+  </div>`).join('');
+}
+function fplcColumnInstanceOptions(selectedColumn){
+  const model=(state.data.column_models||[]).find(x=>x.name===selectedColumn);
+  return (state.data.column_instances||[]).filter(x=>!model||Number(x.column_model_id)===Number(model.id)).map(x=>({value:x.id,label:`${x.label} — ${x.manufacturer} ${x.model_name}`}));
+}
+
+// Match the system name written in an instrument file ("AKTA avant 25",
+// "ÄKTA pure", "NGC Quest 10 Plus"…) to the FPLC systems in the list.
+// Never guesses a different model: with no match, the name from the file is
+// added as its own option so the record shows what the instrument reported.
+function normFplcName(x){return String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\b(cytiva|ge healthcare( life sciences)?|bio-?rad|knauer)\b/g,'').replace(/[^a-z0-9]+/g,' ').trim();}
+function selectFplcSystem(form,systemName,overwrite){
+  const sel=form?.elements?.fplc_system; if(!sel||!systemName)return;
+  if(sel.value&&!overwrite)return;
+  const want=normFplcName(systemName); if(!want)return;
+  const base=want.replace(/\s+\d+(\s+plus)?$/,''); // "akta avant 25" -> "akta avant"
+  const opts=[...sel.options].filter(o=>o.value).map(o=>({o,n:normFplcName(o.value)}));
+  // 1) a model or label equal to the name in the file; 2) the only physical
+  // instrument whose label ends with that model; otherwise no guess.
+  let hit=opts.find(x=>x.n===want)||opts.find(x=>x.n===base);
+  if(!hit){const ends=opts.filter(x=>x.n.endsWith(' '+want)||x.n.endsWith(' '+base));if(ends.length===1)hit=ends[0];}
+  const scored=hit?[{o:hit.o}]:[];
+  if(scored.length){sel.value=scored[0].o.value;return;}
+  const opt=document.createElement('option');opt.value=systemName;opt.textContent=`${systemName} — from instrument file`;sel.insertBefore(opt,sel.options[1]||null);sel.value=systemName;
+}
+
+function fplcFieldsHTML(current={}){
+  const method=fplcMethodFromCurrent(current);
+  const runs=Array.isArray(current.fplc_run_segments)?current.fplc_run_segments:[];
+  const technique=current.fplc_technique||'Affinity'; const selectedColumn=current.column_name||''; const record=fplcColumnRecord(selectedColumn);
+  const volume=current.column_volume_ml??record?.volume??''; const manufacturer=current.column_manufacturer||record?.manufacturer||''; const legacy=current.column_legacy_brand||record?.legacy_brand||''; const productCode=current.column_product_code||record?.product_code||'';
+  const flow=current.flow_rate_ml_min??record?.rec_flow??''; const maxFlow=current.max_flow_rate_ml_min??record?.max_flow??''; const pressure=current.pressure_limit_mpa??record?.pressure_limit_mpa??'';
+  return `<div class="fplc-shell"><div class="fplc-header"><strong>FPLC chromatography</strong><span>manual-first · optional instrument files (any brand)</span></div>
+    <div class="fplc-technique-row">
+      ${rawSelect('fplc_system','FPLC system',withCurrentOption(operationInstrumentOptions('fplc'),current.fplc_system||''),current.fplc_system||'',{id:'fplcSystemSelect',placeholder:'Choose system…'})}
+      ${rawSelect('fplc_technique','Technique',fplcTechniques(),technique,{id:'fplcTechniqueSelect',placeholder:'Choose technique…'})}
+      ${input('method_name','Method / protocol name',method.method_name||current.method_name||'')}
+      ${rawSelect('method_detail_level','Recording detail',['basic','detailed'],method.detail_level||'basic',{id:'fplcDetailLevel'})}
+      <div class="fplc-technique-note">The manual method is the canonical record. Instrument files (ÄKTA result ZIPs, ChromLab CSV, AIA .cdf, text exports) can enrich the same record when available, but they are never required.</div>
+    </div>
+
+    <div class="import-zone" id="unicornDropZone" style="margin:0 14px 14px 14px">
+      <strong>Executed run result file(s) — any FPLC brand</strong>
+      <p>Upload the files exported from this FPLC operation. PurifyLog keeps each original file unchanged and reads what it can from it. Several files can describe one operation: a primary run, a continuation or restart, recovery of material, or a re-run. If no file can be copied from the instrument computer, use <b>Add manual run segment</b>.</p>
+      <details class="help-details"><summary>Which file should I export? (by instrument)</summary>
+        <ul>
+          <li><b>Cytiva ÄKTA (UNICORN 7)</b>: the <b>result ZIP</b> (method, column, events and run status). For the curves, also export the chromatogram as <b>ASCII (.asc)</b> or <b>AIA (.cdf)</b>; PurifyLog attaches it to the same run when the result names match.</li>
+          <li><b>Bio-Rad NGC (ChromLab)</b>: open the run and choose <b>Export as .csv</b>.</li>
+          <li><b>Bio-Rad BioLogic DuoFlow / QuadTec</b>: the text export (.TXT).</li>
+          <li><b>Other systems</b> (Knauer, Gilson, Shimadzu, Agilent, Thermo, Waters…): export the curves as <b>CSV/TXT</b>, or as <b>AIA/ANDI (.cdf)</b> if the software offers it. A spreadsheet (.xlsx, .ods) with a volume or time column also works.</li>
+        </ul>
+        <p class="muted-note">Old Excel .xls files and vendor database files (.res, .zip from other brands) cannot be read: save them as .csv or .xlsx first.</p>
+      </details>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <button type="button" class="btn small primary" id="importUnicornBtn">Upload result file(s)</button>
+        <button type="button" class="btn small" id="importUnicornMethodBtn">Upload ÄKTA method ZIP</button>
+        <button type="button" class="btn small" id="addManualRunBtn">+ Add manual run segment</button>
+        <span class="run-meta">You can select several files at once or drag them onto this box.</span>
+      </div>
+      <input id="unicornFileInput" type="file" multiple accept=".zip,.csv,.tsv,.txt,.asc,.dat,.cdf,.xlsx,.ods,application/zip,text/csv,text/plain" style="display:none">
+      <input id="unicornMethodFileInput" type="file" accept=".zip,application/zip" style="display:none">
+      <div id="unicornImportStatus"></div>
+    </div>
+
+    <div class="fplc-tabs"><button type="button" class="fplc-tab active" data-fplc-tab="setup">1 · Setup</button><button type="button" class="fplc-tab" data-fplc-tab="method">2 · Method phases</button><button type="button" class="fplc-tab" data-fplc-tab="runs">3 · Run segments / results</button><button type="button" class="fplc-tab" data-fplc-tab="output">4 · Output</button></div>
+
+    <div class="fplc-tab-panel active" data-fplc-panel="setup">
+      ${rawSelect('column_name','Column type / manufacturer',withCurrentOption(fplcColumnOptions(technique),selectedColumn),selectedColumn,{id:'fplcColumnSelect',placeholder:'Select a column…'})}
+      ${select('column_instance_id','Physical column / lab asset (optional)',fplcColumnInstanceOptions(selectedColumn),current.column_instance_id||'',{placeholder:'No specific physical column'})}
+      ${input('custom_column_name','Custom column (if not listed)',current.custom_column_name||'')}
+      <div class="column-spec-box" id="columnSpecBox"><div class="column-spec"><div class="k">Manufacturer</div><div class="v" id="specManufacturer">${esc(manufacturer||'—')}</div></div><div class="column-spec"><div class="k">Legacy brand</div><div class="v" id="specLegacy">${esc(legacy||'—')}</div></div><div class="column-spec"><div class="k">Product code</div><div class="v" id="specProductCode">${esc(productCode||'—')}</div></div><div class="column-spec"><div class="k">Metadata source</div><div class="v" id="specKind">${esc(record?.spec_kind||'manual / catalogue')}</div></div></div>
+      <input type="hidden" name="column_manufacturer" value="${esc(manufacturer)}"><input type="hidden" name="column_legacy_brand" value="${esc(legacy)}"><input type="hidden" name="column_product_code" value="${esc(productCode)}">
+      ${input('column_volume_ml','Column volume (mL)',volume,{type:'number',step:'any',id:'fplcColumnVolume'})}
+      ${input('flow_rate_ml_min','Method flow rate (mL/min)',flow,{type:'number',step:'any',id:'fplcFlowRate',help:'Auto-filled when known, but always editable.'})}
+      ${input('max_flow_rate_ml_min','Manufacturer max flow (mL/min)',maxFlow,{type:'number',step:'any',id:'fplcMaxFlow'})}
+      ${input('pressure_limit_mpa','Pressure reference / limit (MPa)',pressure,{type:'number',step:'any',id:'fplcPressureLimit'})}
+      ${input('buffer_a','Buffer A',current.buffer_a||'',{list:'buffers'})}${input('buffer_b','Buffer B',current.buffer_b||'',{list:'buffers'})}
+      ${rawSelect('method_base_unit','Method base unit',['CV','mL','min'],current.method_base_unit||'CV')}${input('uv1_nm','UV1 wavelength (nm)',current.uv1_nm??280,{type:'number',step:'1'})}
+    </div>
+
+    <div class="fplc-tab-panel" data-fplc-panel="method">
+      <div class="method-editor" id="fplcMethodEditor" data-detail="${esc(method.detail_level||'basic')}"><div class="method-toolbar"><div><div class="title">Method structure</div><div class="help">Designed method / reconstructed protocol. Unknown values may be left blank.</div></div><div class="actions"><button type="button" class="btn small" id="addPhaseBtn">+ Add phase</button><button type="button" class="btn small" id="resetPhasesBtn">Default phases</button></div></div><div id="phaseList" class="phase-list">${fplcPhaseListHTML(method.phases||[])}</div></div>
+    </div>
+
+    <div class="fplc-tab-panel" data-fplc-panel="runs">
+      <div class="smart-note">Each entry below is one execution/result segment belonging to this scientific FPLC operation. Pauses inside a single UNICORN execution stay inside that segment; a stop/restart or separate exported result can be stored as another segment.</div>
+      <div id="runSegments" class="run-segments">${fplcRunSegmentsHTML(runs)}</div>
+      ${textarea('execution_notes','Overall execution / deviation notes',current.execution_notes||'',{full:true})}
+    </div>
+
+    <div class="fplc-tab-panel" data-fplc-panel="output">${rawSelect('fraction_type','Primary material / fraction kept',['Flow-through (FT)','Wash','Elution','Peak pool','Individual fractions','Multiple fractions','Other'],current.fraction_type||'')}${input('fractions','Fractions / tube range',current.fractions||'')}${input('output','Output / pool name',current.output||'')}${textarea('notes','Chromatography notes',current.notes||'',{full:true})}</div>
+  </div>`;
+}
+
+function phasesFromImported(segment){
+  const vars=segment.variables||{}; const counts={}; const phases=(segment.phase_names||[]).map(name=>{const type=name==='Re-equilibration'?'Re-equilibration':name;const idx=counts[name]||0;counts[name]=idx+1;const suffix=idx?`_${idx}`:'';const p={type,name,source:'imported'};
+    if(/Equilibration/i.test(name)){p.volume=vars[`Equilibration volume${suffix}`]||'';p.unit='CV';p.percent_b=vars[`Percent B (Equilibration)${suffix}`]??'';}
+    if(name==='Column Wash'){p.volume=vars[`Column wash volume${suffix}`]||'';p.unit='CV';p.percent_b=vars[`Percent B (Column Wash)${suffix}`]??'';}
+    if(name==='Sample Application'){p.sample_volume=vars['Sample volume']||'';p.percent_b=vars['Percent B (Sample Appl)']??'';p.fraction_volume=vars['Outlet frac volume (Sample Appl)']||'';}
+    if(name==='Elution'){p.elution_mode='Linear gradient';p.start_b=vars['Percent B (Elution)']??'';p.target_b=vars['Gradient target (Elution)']??'';p.length=vars['Gradient length (Elution)']||'';p.unit='CV';p.fraction_volume=vars['Frac volume (Elution)']||'';}
+    return p;});
+  return phases.length?phases:defaultFplcPhases();
+}
+function lysisMethodSpecificHTML(method,current={}){
+  if(method==='Sonication') return `
+    ${rawSelect('instrument','Sonicator / instrument',withCurrentOption(operationInstrumentOptions('lysis_sonication'),current.instrument||''),current.instrument||'',{placeholder:'Choose sonicator…'})}
+    ${input('sonication_amplitude_percent','Amplitude (%)',current.sonication_amplitude_percent||'',{type:'number',step:'any',min:'0',max:'100'})}
+    ${input('pulse_on_s','Pulse ON (s)',current.pulse_on_s||'',{type:'number',step:'any'})}
+    ${input('pulse_off_s','Pulse OFF (s)',current.pulse_off_s||'',{type:'number',step:'any'})}
+    ${input('duration_min','Total sonication time (min)',current.duration_min||'',{type:'number',step:'any'})}
+    ${input('temperature_c','Sample temperature / target (°C)',current.temperature_c||'',{type:'number',step:'any'})}`;
+
+  if(method==='High-pressure homogenisation') return `
+    ${rawSelect('instrument','Homogeniser',withCurrentOption(operationInstrumentOptions('lysis_homogenisation'),current.instrument||''),current.instrument||'',{placeholder:'Choose homogeniser…'})}
+    ${input('pressure_bar','Operating pressure (bar)',current.pressure_bar||'',{type:'number',step:'any'})}
+    ${input('pressure_psi','Operating pressure (psi)',current.pressure_psi||'',{type:'number',step:'any'})}
+    ${input('cycles','Passes',current.cycles||'',{type:'number',step:'1',min:'1'})}
+    ${input('temperature_c','Sample temperature / target (°C)',current.temperature_c||'',{type:'number',step:'any'})}`;
+
+  if(method==='French press') return `
+    ${input('instrument','French press / instrument',current.instrument||'',{help:'Add your exact French press to Libraries → Instruments for reuse.'})}
+    ${input('pressure_bar','Pressure (bar)',current.pressure_bar||'',{type:'number',step:'any'})}
+    ${input('pressure_psi','Pressure (psi)',current.pressure_psi||'',{type:'number',step:'any'})}
+    ${input('cycles','Passes',current.cycles||'',{type:'number',step:'1',min:'1'})}`;
+
+  if(method==='Chemical / detergent') return `
+    ${input('lysis_reagent','Lysis reagent / detergent',current.lysis_reagent||'',{help:'e.g. B-PER, Triton X-100, CHAPS'})}
+    ${input('lysis_reagent_concentration','Concentration',current.lysis_reagent_concentration||'')}
+    ${input('duration_min','Incubation time (min)',current.duration_min||'',{type:'number',step:'any'})}
+    ${input('temperature_c','Incubation temperature (°C)',current.temperature_c||'',{type:'number',step:'any'})}
+    ${input('agitation','Mixing / agitation',current.agitation||'')}`;
+
+  if(method==='Enzymatic') return `
+    ${input('lysis_enzyme','Enzyme',current.lysis_enzyme||'',{help:'e.g. lysozyme, benzonase / DNase'})}
+    ${input('lysis_enzyme_amount','Amount / final concentration',current.lysis_enzyme_amount||'')}
+    ${input('duration_min','Incubation time (min)',current.duration_min||'',{type:'number',step:'any'})}
+    ${input('temperature_c','Incubation temperature (°C)',current.temperature_c||'',{type:'number',step:'any'})}
+    ${input('additives','Cofactors / additives',current.additives||'',{help:'e.g. MgCl₂, nuclease cofactors, inhibitors'})}`;
+
+  if(method==='Freeze-thaw') return `
+    ${input('cycles','Freeze-thaw cycles',current.cycles||'',{type:'number',step:'1',min:'1'})}
+    ${input('freeze_temperature_c','Freeze temperature (°C)',current.freeze_temperature_c||'',{type:'number',step:'any'})}
+    ${input('thaw_temperature_c','Thaw temperature (°C)',current.thaw_temperature_c||'',{type:'number',step:'any'})}
+    ${input('duration_min','Approx. total duration (min)',current.duration_min||'',{type:'number',step:'any'})}`;
+
+  return `
+    ${rawSelect('instrument','Instrument (optional)',instrumentOptions([]),current.instrument||'')}
+    ${textarea('conditions','Method-specific conditions',current.conditions||'',{full:true})}`;
+}
+
+function lysisFieldsHTML(current={}){
+  const method=current.lysis_method||'';
+  return `
+    <div class="smart-note">Lysis fields now change with the physical/chemical method selected. Common sample/buffer fields remain visible; irrelevant pressure, pulse or incubation fields disappear.</div>
+    ${rawSelect('lysis_method','Lysis method',['Sonication','High-pressure homogenisation','French press','Chemical / detergent','Enzymatic','Freeze-thaw','Other'],method,{id:'lysisMethodSelect'})}
+    ${input('buffer_a','Lysis buffer',current.buffer_a||'',{list:'buffers'})}
+    ${input('starting_volume_ml','Suspension volume (mL)',current.starting_volume_ml||'',{type:'number',step:'any'})}
+    ${input('additives','General additives',current.additives||'',{help:'e.g. DNase, lysozyme, MgCl₂, inhibitors'})}
+    <div id="lysisMethodFields" class="full" style="display:contents">${method?lysisMethodSpecificHTML(method,current):''}</div>
+    ${input('output','Output / material retained',current.output||'Lysate')}
+    ${textarea('notes','Notes',current.notes||'',{full:true})}`;
+}
+
+function qcMethodSpecificHTML(method,current={}){
+  if(method==='A280 / concentration') return `
+    ${rawSelect('instrument','Instrument / spectrophotometer',withCurrentOption(operationInstrumentOptions('a280'),current.instrument||''),current.instrument||'',{id:'qcInstrumentSelect',placeholder:'Choose spectrophotometer…'})}
+    ${input('wavelength_nm','Wavelength (nm)',current.wavelength_nm??280,{type:'number',step:'1'})}
+    ${input('a280_absorbance','Measured A280',current.a280_absorbance||'',{type:'number',step:'any'})}
+    ${input('dilution_factor','Dilution factor',current.dilution_factor||1,{type:'number',step:'any'})}
+    ${input('pathlength_mm','Path length (mm)',current.pathlength_mm||'',{type:'number',step:'any',help:'Leave blank for instruments that automatically normalize path length.'})}
+    ${input('extinction_coefficient','Extinction coefficient (M⁻¹ cm⁻¹)',current.extinction_coefficient||'',{type:'number',step:'any'})}
+    ${input('molecular_weight_kda','Molecular weight (kDa)',current.molecular_weight_kda||'',{type:'number',step:'any'})}
+    ${input('concentration_mg_ml','Reported concentration (mg/mL)',current.concentration_mg_ml||'',{type:'number',step:'any'})}`;
+
+  if(method==='SDS-PAGE') return `
+    ${input('instrument','Gel system / instrument',current.instrument||'',{help:'Operation-specific instrument catalogue can be expanded later.'})}
+    ${input('gel_percent','Gel / acrylamide %',current.gel_percent||'')}
+    ${input('sample_load','Sample load',current.sample_load||'')}
+    ${input('stain','Stain / detection',current.stain||'Coomassie')}
+    ${textarea('result','Result / interpretation',current.result||'',{full:true})}`;
+
+  if(method==='DLS') return `
+    ${input('instrument','DLS instrument',current.instrument||'',{help:'Add your DLS instrument to Libraries → Instruments for reuse.'})}
+    ${input('temperature_c','Measurement temperature (°C)',current.temperature_c||'',{type:'number',step:'any'})}
+    ${input('concentration_mg_ml','Sample concentration (mg/mL)',current.concentration_mg_ml||'',{type:'number',step:'any'})}
+    ${input('dls_radius_nm','Hydrodynamic radius / size (nm)',current.dls_radius_nm||'',{type:'number',step:'any'})}
+    ${input('pdi','PDI',current.pdi||'',{type:'number',step:'any'})}
+    ${textarea('result','Result / interpretation',current.result||'',{full:true})}`;
+
+  if(method==='SEC analytical') return `
+    ${rawSelect('instrument','System',instrumentOptions(['Cytiva ÄKTA Pure']),current.instrument||'')}
+    ${input('column_name','Analytical SEC column',current.column_name||'',{list:'columns'})}
+    ${input('flow_rate_ml_min','Flow rate (mL/min)',current.flow_rate_ml_min||'',{type:'number',step:'any'})}
+    ${input('injection_volume_ml','Injection volume (mL)',current.injection_volume_ml||'',{type:'number',step:'any'})}
+    ${textarea('result','Result / interpretation',current.result||'',{full:true})}`;
+
+  return `
+    ${input('instrument','Instrument / system',current.instrument||'',{help:'Add this instrument to Libraries → Instruments if you want to reuse it.'})}
+    ${textarea('result','Result / interpretation',current.result||'',{full:true})}`;
+}
+
+function qcFieldsHTML(current={}){
+  const method=current.analytics_method||'';
+  return `
+    <div class="smart-note">QC/analytics is method-aware. Instruments are selected from the reusable <b>Instruments</b> library, so you can add the exact NanoDrop, plate reader, DLS or other instrument used in your lab.</div>
+    ${rawSelect('analytics_method','Assay / analysis',['SDS-PAGE','A280 / concentration','DLS','SEC analytical','Mass spectrometry','Western blot','Activity assay','Other'],method,{id:'analyticsMethodSelect'})}
+    ${input('sample_fraction','Sample / fraction analysed',current.sample_fraction||'')}
+    <div id="qcMethodFields" class="full" style="display:contents">${method?qcMethodSpecificHTML(method,current):''}</div>
+    ${textarea('notes','Notes',current.notes||'',{full:true})}`;
+}
+
+function bindLysisControls(){
+  const sel=document.getElementById('lysisMethodSelect');
+  const holder=document.getElementById('lysisMethodFields');
+  if(!sel||!holder) return;
+  sel.onchange=()=>{
+    const form=document.getElementById('modalForm');
+    const vals={}; for(const [k,v] of new FormData(form).entries()) vals[k]=v;
+    vals.lysis_method=sel.value;
+    holder.innerHTML=lysisMethodSpecificHTML(sel.value,vals);
+  };
+}
+
+function bindQCControls(){
+  const sel=document.getElementById('analyticsMethodSelect');
+  const holder=document.getElementById('qcMethodFields');
+  if(!sel||!holder) return;
+  sel.onchange=()=>{
+    const form=document.getElementById('modalForm');
+    const vals={}; for(const [k,v] of new FormData(form).entries()) vals[k]=v;
+    vals.analytics_method=sel.value;
+    holder.innerHTML=qcMethodSpecificHTML(sel.value,vals);
+  };
+}
+
+
+function operationFieldsHTML(type, current={}){
+  if(type==='Cell lysis') return lysisFieldsHTML(current);
+
+  if(type==='Centrifugation') return centrifugationFieldsHTML(current);
+
+  if(type==='Filtration') return `
+    <div class="dynamic-op-note">Filtration has its own settings; buffers are only recorded if they are genuinely relevant.</div>
+    ${rawSelect('filtration_mode','Purpose',['Clarification','Sterile filtration','Particulate removal','Other'],current.filtration_mode)}
+    ${input('filter_type','Filter / membrane',current.filter_type||'',{help:'e.g. syringe filter, bottle-top filter, membrane'})}
+    ${input('pore_size_um','Pore size (µm)',current.pore_size_um||'',{type:'number',step:'any'})}
+    ${input('starting_volume_ml','Volume filtered (mL)',current.starting_volume_ml||'',{type:'number',step:'any'})}
+    ${input('output','Output / material retained',current.output||'Filtrate')}
+    ${textarea('notes','Notes',current.notes||'',{full:true})}`;
+
+  if(type==='FPLC chromatography') return fplcFieldsHTML(current);
+
+  if(type==='Buffer exchange / dialysis') return `
+    <div class="dynamic-op-note">Non-FPLC buffer exchange lives here. Chromatographic desalting columns are now under <b>FPLC chromatography → Desalting</b>.</div>
+    ${rawSelect('exchange_method','Method',['Dialysis','Spin concentrator exchange','Tangential-flow filtration','Other'],current.exchange_method)}
+    ${input('source_buffer','Starting buffer',current.source_buffer||'',{list:'buffers'})}
+    ${input('destination_buffer','Final buffer',current.destination_buffer||'',{list:'buffers'})}
+    ${input('device','Device / cassette / membrane',current.device||'')}
+    ${input('mwco_kda','MWCO (kDa)',current.mwco_kda||'',{type:'number',step:'any'})}
+    ${input('starting_volume_ml','Sample volume (mL)',current.starting_volume_ml||'',{type:'number',step:'any'})}
+    ${input('exchange_cycles','Changes / cycles',current.exchange_cycles||'',{type:'number',step:'1'})}
+    ${input('output','Output',current.output||'')}
+    ${textarea('notes','Notes',current.notes||'',{full:true})}`;
+
+  if(type==='QC / analytics') return qcFieldsHTML(current);
+
+  if(type==='Storage') return `
+    <div class="dynamic-op-note">Storage records the final material and conditions; it is not treated as chromatography.</div>
+    ${input('buffer_a','Storage buffer',current.buffer_a||'',{list:'buffers'})}
+    ${input('concentration_mg_ml','Concentration (mg/mL)',current.concentration_mg_ml||'',{type:'number',step:'any'})}
+    ${input('volume_ml','Total volume (mL)',current.volume_ml||'',{type:'number',step:'any'})}
+    ${input('aliquot_volume_ml','Aliquot volume (mL)',current.aliquot_volume_ml||'',{type:'number',step:'any'})}
+    ${input('storage_temperature_c','Storage temperature (°C)',current.storage_temperature_c||'',{type:'number',step:'any'})}
+    ${input('freeze_method','Freezing method',current.freeze_method||'',{help:'e.g. snap-freeze in liquid nitrogen'})}
+    ${input('storage_location','Storage location',current.storage_location||'')}
+    ${textarea('notes','Notes',current.notes||'',{full:true})}`;
+
+  return `
+    <div class="dynamic-op-note">Free-text operation: use this for protease cleavage or any uncommon step that does not justify a fixed form yet.</div>
+    ${input('custom_operation_name','Operation name',current.custom_operation_name||(type && type!=='Other / free text'?type:''),{required:true})}
+    ${input('method','Method / mode',current.method||'')}
+    ${input('output','Output / material retained',current.output||'')}
+    ${textarea('conditions','Conditions / settings',current.conditions||'',{full:true})}
+    ${textarea('notes','Notes',current.notes||'',{full:true})}`;
+}
+
+function centrifugationFieldsHTML(current={}){
+  const purpose=current.centrifugation_purpose||'';
+  const concentration = purpose==='Concentration';
+  const instrument=current.centrifuge_name||'';
+  const rec=instrumentRecordByLabel('centrifugation',instrument);
+  const rotorOpts=rec?.rotors || ['JS-4.750','Other'];
+
+  return `
+    <div class="dynamic-op-note">Clarification and concentration are both centrifugation. Instrument choices are now limited to centrifuges, and rotor choices can depend on the selected centrifuge.</div>
+    ${rawSelect('centrifugation_purpose','Purpose',['Clarification','Concentration','Pellet collection','Spin-down / recovery','Other'],purpose,{id:'centrifugationPurpose'})}
+    ${rawSelect('centrifuge_name','Centrifuge / instrument',withCurrentOption(operationInstrumentOptions('centrifugation'),instrument),instrument,{id:'centrifugeInstrumentSelect',placeholder:'Choose centrifuge…'})}
+    ${rawSelect('rotor','Rotor / bucket',rotorOpts,current.rotor||'',{id:'centrifugeRotorSelect',placeholder:'Choose rotor…'})}
+    ${input('rcf_xg','RCF (×g)',current.rcf_xg||'',{type:'number',step:'any'})}
+    ${input('rpm','RPM',current.rpm||'',{type:'number',step:'any',help:'Optional; RCF is preferred when known.'})}
+    ${input('temperature_c','Temperature (°C)',current.temperature_c||'',{type:'number',step:'any'})}
+    ${input('duration_min','Duration (min)',current.duration_min||'',{type:'number',step:'any'})}
+    ${input('starting_volume_ml','Starting volume (mL)',current.starting_volume_ml||'',{type:'number',step:'any'})}
+    ${concentration ? input('final_volume_ml','Final volume (mL)',current.final_volume_ml||'',{type:'number',step:'any'}) : ''}
+    ${concentration ? input('concentrator_device','Concentrator / device',current.concentrator_device||'',{help:'e.g. Amicon Ultra-15'}) : ''}
+    ${concentration ? input('mwco_kda','MWCO (kDa)',current.mwco_kda||'',{type:'number',step:'any'}) : ''}
+    ${rawSelect('collection','Material retained',['Supernatant','Pellet','Concentrate / retentate','Filtrate','Both / separate fractions','Other'],current.collection||'')}
+    ${textarea('notes','Notes',current.notes||'',{full:true})}`;
+}
+
+function bindCentrifugeControls(){
+  const inst=document.getElementById('centrifugeInstrumentSelect');
+  if(!inst) return;
+
+  inst.onchange=()=>{
+    const form=document.getElementById('modalForm');
+    const vals={}; for(const [k,v] of new FormData(form).entries()) vals[k]=v;
+    vals.centrifuge_name=inst.value;
+
+    const holder=document.getElementById('operationDynamicFields');
+    holder.innerHTML=operationFieldsHTML('Centrifugation',vals);
+    bindOperationFormEvents();
+  };
+}
+
+function operationForm(prefill={}) {
+  const type=prefill.operation_type||'';
+  return `<form id="modalForm"><div class="form-grid"><input type="hidden" name="purification_id" value="${esc(prefill.purification_id||'')}">${prefill.plan_step_uid?`<input type="hidden" name="plan_step_uid" value="${esc(prefill.plan_step_uid)}">`:''}
+    ${rawSelect('operation_type','Operation type',operationTypeOptions(),type,{id:'operationTypeSelect',placeholder:'Choose the laboratory operation…',full:true})}
+    <div id="operationDynamicFields" class="full" style="display:contents">${type?operationFieldsHTML(type,prefill):'<div class="dynamic-op-note">Choose an operation type. FPLC supports a manual method record plus optional imported execution files.</div>'}</div>
+    ${datalist('columns','Columns')}${datalist('buffers','Buffers')}${datalist('instruments','Instruments')}</div></form>`;
+}
+
+function bindFplcTabs(){
+  const tabs=[...document.querySelectorAll('.fplc-tab')];
+  const panels=[...document.querySelectorAll('.fplc-tab-panel')];
+  tabs.forEach(tab=>{
+    tab.onclick=()=>{
+      const key=tab.dataset.fplcTab;
+      tabs.forEach(x=>x.classList.toggle('active',x===tab));
+      panels.forEach(p=>p.classList.toggle('active',p.dataset.fplcPanel===key));
+    };
+  });
+}
+
+function bindFplcControls(){
+  bindFplcTabs();
+  const editor=document.getElementById('fplcMethodEditor'),detail=document.getElementById('fplcDetailLevel');
+  if(detail&&editor){detail.onchange=()=>editor.dataset.detail=detail.value;editor.dataset.detail=detail.value;}
+
+  const refreshPhaseBindings=()=>{
+    const list=document.getElementById('phaseList'); if(!list)return;
+    [...list.querySelectorAll('[data-phase-card]')].forEach((card,i)=>{
+      const idx=card.querySelector('.phase-index');if(idx)idx.textContent=i+1;
+      const typeSel=card.querySelector('.phase-type-select');
+      if(typeSel) typeSel.onchange=()=>{const vals=readFplcPhasesFromDOM();vals[i].type=typeSel.value;vals[i].name=typeSel.value;list.innerHTML=fplcPhaseListHTML(vals);refreshPhaseBindings();};
+      card.querySelector('[data-phase-remove]')?.addEventListener('click',()=>{const vals=readFplcPhasesFromDOM();vals.splice(i,1);list.innerHTML=fplcPhaseListHTML(vals);refreshPhaseBindings();});
+      card.querySelector('[data-phase-up]')?.addEventListener('click',()=>{if(i<1)return;const vals=readFplcPhasesFromDOM();[vals[i-1],vals[i]]=[vals[i],vals[i-1]];list.innerHTML=fplcPhaseListHTML(vals);refreshPhaseBindings();});
+      card.querySelector('[data-phase-down]')?.addEventListener('click',()=>{const vals=readFplcPhasesFromDOM();if(i>=vals.length-1)return;[vals[i+1],vals[i]]=[vals[i],vals[i+1]];list.innerHTML=fplcPhaseListHTML(vals);refreshPhaseBindings();});
+    });
+  };
+  document.getElementById('addPhaseBtn')?.addEventListener('click',()=>{const list=document.getElementById('phaseList');const vals=readFplcPhasesFromDOM();vals.push({type:'Other',name:'Other',source:'manual'});list.innerHTML=fplcPhaseListHTML(vals);refreshPhaseBindings();});
+  document.getElementById('resetPhasesBtn')?.addEventListener('click',()=>{if(!confirm('Replace the current method phases with the default FPLC sequence?'))return;const list=document.getElementById('phaseList');list.innerHTML=fplcPhaseListHTML(defaultFplcPhases());refreshPhaseBindings();});
+  refreshPhaseBindings();
+
+  const technique=document.getElementById('fplcTechniqueSelect'),column=document.getElementById('fplcColumnSelect');
+  if(technique) technique.onchange=()=>{const form=document.getElementById('modalForm');const vals={};for(const[k,v]of new FormData(form).entries())vals[k]=v;vals.fplc_method={entry_mode:'manual',detail_level:detail?.value||'basic',method_name:form.elements.method_name?.value||'',phases:readFplcPhasesFromDOM()};vals.fplc_run_segments=state.modal?.fplcImports||state.modal?.record?.fplc_run_segments||[];vals.fplc_technique=technique.value;vals.column_name='';vals.column_manufacturer='';vals.column_legacy_brand='';vals.column_product_code='';vals.column_volume_ml='';vals.flow_rate_ml_min='';vals.max_flow_rate_ml_min='';vals.pressure_limit_mpa='';document.getElementById('operationDynamicFields').innerHTML=operationFieldsHTML('FPLC chromatography',vals);bindOperationFormEvents();};
+  if(column) column.onchange=()=>{const rec=fplcColumnRecord(column.value);const set=(n,v)=>{const el=document.querySelector(`[name="${n}"]`);if(el)el.value=v??''};const txt=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v??'—'};if(rec){set('column_manufacturer',rec.manufacturer);set('column_legacy_brand',rec.legacy_brand);set('column_product_code',rec.product_code);set('column_volume_ml',rec.volume);set('flow_rate_ml_min',rec.rec_flow);set('max_flow_rate_ml_min',rec.max_flow);set('pressure_limit_mpa',rec.pressure_limit_mpa);txt('specManufacturer',rec.manufacturer);txt('specLegacy',rec.legacy_brand);txt('specProductCode',rec.product_code);txt('specKind',rec.spec_kind);}else{txt('specManufacturer','Custom / library');txt('specLegacy','—');txt('specProductCode','—');txt('specKind','manual');}};
+
+  const fileInput=document.getElementById('unicornFileInput'),importBtn=document.getElementById('importUnicornBtn'),methodFileInput=document.getElementById('unicornMethodFileInput'),methodImportBtn=document.getElementById('importUnicornMethodBtn'),manualBtn=document.getElementById('addManualRunBtn'),status=document.getElementById('unicornImportStatus'),dropZone=document.getElementById('unicornDropZone');
+  if(state.modal && !Array.isArray(state.modal.fplcImports)) state.modal.fplcImports=structuredClone(state.modal.record?.fplc_run_segments||[]);
+
+  const syncRunFields=()=>{
+    const h=document.getElementById('runSegments');if(!h||!state.modal)return;
+    [...h.querySelectorAll('[data-run-segment]')].forEach(card=>{
+      const i=Number(card.dataset.runSegment),r=state.modal.fplcImports[i];if(!r)return;
+      r.segment_role=card.querySelector(`[name="run_role_${i}"]`)?.value||r.segment_role;
+      r.execution_status=card.querySelector(`[name="run_status_${i}"]`)?.value||r.execution_status;
+      r.start_time=card.querySelector(`[name="run_start_${i}"]`)?.value||r.start_time;
+      r.pause_count=card.querySelector(`[name="run_pause_count_${i}"]`)?.value===''?null:Number(card.querySelector(`[name="run_pause_count_${i}"]`)?.value);
+      r.notes=card.querySelector(`[name="run_notes_${i}"]`)?.value||'';
+    });
+  };
+
+  const renderRuns=()=>{
+    const h=document.getElementById('runSegments');
+    if(h)h.innerHTML=fplcRunSegmentsHTML(state.modal?.fplcImports||[]);
+    h?.querySelectorAll('[data-remove-run]').forEach(b=>b.onclick=()=>{
+      syncRunFields();state.modal.fplcImports.splice(Number(b.dataset.removeRun),1);renderRuns();
+    });
+    h?.querySelectorAll('input,select,textarea').forEach(el=>{el.onchange=syncRunFields;el.oninput=syncRunFields;});
+    const n=state.modal?.fplcImports?.length||0;
+    if(status && !status.dataset.busy) status.innerHTML=n?`<div class="run-meta"><b>${n}</b> run segment(s) currently attached to this FPLC operation.</div>`:'';
+  };
+  renderRuns();
+
+  if(manualBtn) manualBtn.onclick=()=>{
+    syncRunFields();
+    state.modal.fplcImports.push({filename:`Manual run segment ${state.modal.fplcImports.length+1}`,import_status:'manual',segment_role:state.modal.fplcImports.length?'Continuation / restart':'Primary execution',execution_status:'Unknown',start_time:'',pause_count:null,notes:'',phase_names:[]});
+    renderRuns();
+    document.querySelector('[data-fplc-tab="runs"]')?.click();
+  };
+
+  async function handleUnicornFiles(fileList){
+    const accepted=/\.(zip|csv|tsv|txt|asc|dat|cdf|xlsx|ods)$/i;
+    const all=[...(fileList||[])];
+    const files=all.filter(f=>accepted.test(f.name||''));
+    const skipped=all.filter(f=>!accepted.test(f.name||'')).map(f=>f.name);
+    if(!files.length){if(status)status.innerHTML=`<div class="import-warning">No supported files selected${skipped.length?` (${esc(skipped.join(', '))})`:''}. Use a result ZIP, CSV, TXT, ASC, AIA .cdf, .xlsx or .ods file.</div>`;return;}
+    // ZIPs first, so curve files can join the run they belong to.
+    files.sort((a,b)=>(/\.zip$/i.test(b.name)?1:0)-(/\.zip$/i.test(a.name)?1:0));
+    if(status){status.dataset.busy='1';status.innerHTML=`<div class="run-meta">Reading ${files.length} file(s)…</div>`;}
+    let ok=0,merged=0,fail=[];
+    for(const f of files){
+      try{
+        const uploaded=await uploadUnicornFile(f);
+        if(uploaded.kind==='method') throw new Error('this ZIP is an ÄKTA method export, not a run result. Use “Upload ÄKTA method ZIP”.');
+        const seg=uploaded.run_segment;
+        if(!seg) throw new Error('no run information found');
+        if(uploaded.kind==='chromatogram'){
+          // Curves exported separately (e.g. UNICORN .asc next to the result ZIP) join the run with the same result name.
+          const norm=x=>String(x||'').trim().toLowerCase();
+          const target=state.modal.fplcImports.find(r=>!r.chromatogram&&seg.result_name&&norm(r.result_name)===norm(seg.result_name));
+          if(target){target.chromatogram=seg.chromatogram;target.chromatogram_file=seg.filename;target.chromatogram_file_id=uploaded.imported_file_id;target.chromatogram_sha256=seg.sha256;merged++;ok++;continue;}
+        }
+        seg.segment_role=state.modal.fplcImports.length?'Continuation / restart':'Primary execution';
+        state.modal.fplcImports.push(seg);ok++;
+
+        // The first successfully read file may fill EMPTY fields,
+        // but never overwrites information already entered by the scientist.
+        if(ok===1){
+          const form=document.getElementById('modalForm');
+          if(form){
+            if(seg.system_name) selectFplcSystem(form,seg.system_name,false);
+            if(seg.technique&&form.elements.fplc_technique&&!form.elements.fplc_technique.value) form.elements.fplc_technique.value=seg.technique;
+            if(seg.column_name){const c=form.elements.column_name;if(c&&!c.value&&[...c.options].some(o=>o.value===seg.column_name))c.value=seg.column_name;}
+            if(form.elements.method_name&&!form.elements.method_name.value)form.elements.method_name.value=seg.method_name||'';
+            const list=document.getElementById('phaseList');
+            const existing=readFplcPhasesFromDOM();
+            const onlyDefault=existing.length===defaultFplcPhases().length && existing.every((p,i)=>p.type===defaultFplcPhases()[i].type && !p.volume && !p.notes && !p.notes_general);
+            if(list && onlyDefault && (seg.phase_names||[]).length){list.innerHTML=fplcPhaseListHTML(phasesFromImported(seg));refreshPhaseBindings();}
+            const set=(n,v)=>{const e=form.elements[n];if(e&&(e.value===''||e.value===null)&&v!==''&&v!=null)e.value=v;};
+            set('column_volume_ml',seg.column_volume_ml);set('flow_rate_ml_min',seg.default_flow_ml_min);set('max_flow_rate_ml_min',seg.max_flow_ml_min);set('pressure_limit_mpa',seg.precolumn_pressure_mpa||seg.delta_pressure_mpa);
+          }
+        }
+      }catch(e){fail.push(`${f.name}: ${e.message}`);}
+    }
+    renderRuns();
+    if(status){delete status.dataset.busy;status.innerHTML=`<div class="run-meta"><b>Read ${ok}/${files.length}</b> file(s)${merged?` (${merged} curve file${merged===1?'':'s'} attached to the matching run)`:''}. Open <b>3 · Run segments / results</b> to review how each run relates to this FPLC operation.</div>${fail.length||skipped.length?`<div class="import-warning">${esc([...fail,...skipped.map(n=>`${n}: file type not supported`)].join(' | '))}</div>`:''}`;}
+    if(ok) document.querySelector('[data-fplc-tab="runs"]')?.click();
+    if(fileInput)fileInput.value='';
+  }
+
+  async function handleUnicornMethod(file){
+    if(!file)return;
+    try{
+      if(status){status.dataset.busy='1';status.innerHTML='<div class="run-meta">Importing UNICORN method ZIP…</div>';}
+      const uploaded=await uploadUnicornFile(file);
+      if(uploaded.kind!=='method') throw new Error('This ZIP is a result/run export. Use “Upload result run(s)”.');
+      const form=document.getElementById('modalForm');
+      const imported=uploaded.imported_method||{};
+      state.modal.importedMethodFileId=uploaded.imported_file_id;
+      if(form){
+        const sys=uploaded.system_name||'';
+        if(sys) selectFplcSystem(form,sys,true);
+        if(uploaded.technique&&form.elements.fplc_technique)form.elements.fplc_technique.value=uploaded.technique;
+        if(form.elements.method_name)form.elements.method_name.value=imported.method_name||'';
+        if(uploaded.column_name){const c=form.elements.column_name;if(c&&[...c.options].some(o=>o.value===uploaded.column_name))c.value=uploaded.column_name;}
+        const set=(n,v)=>{const e=form.elements[n];if(e&&v!==undefined&&v!==null&&v!=='')e.value=v;};
+        set('column_volume_ml',uploaded.column_volume_ml);set('flow_rate_ml_min',uploaded.default_flow_ml_min);set('max_flow_rate_ml_min',uploaded.max_flow_ml_min);set('pressure_limit_mpa',uploaded.precolumn_pressure_mpa||uploaded.delta_pressure_mpa);
+        const list=document.getElementById('phaseList');if(list&&Array.isArray(imported.phases)&&imported.phases.length){list.innerHTML=fplcPhaseListHTML(imported.phases.map(p=>({...p,source:'imported'})));refreshPhaseBindings();}
+      }
+      if(status){delete status.dataset.busy;status.innerHTML=`<div class="run-meta"><b>Method imported:</b> ${esc(imported.method_name||file.name)}. It has pre-populated the editable method record; the original ZIP is preserved by the professional database.</div>`;}
+      document.querySelector('[data-fplc-tab="method"]')?.click();
+    }catch(e){if(status){delete status.dataset.busy;status.innerHTML=`<div class="import-warning">${esc(e.message)}</div>`;}}
+    if(methodFileInput)methodFileInput.value='';
+  }
+
+  if(methodImportBtn&&methodFileInput)methodImportBtn.onclick=()=>methodFileInput.click();
+  if(methodFileInput)methodFileInput.onchange=()=>handleUnicornMethod(methodFileInput.files?.[0]);
+
+  if(importBtn&&fileInput) importBtn.onclick=()=>fileInput.click();
+  if(fileInput) fileInput.onchange=()=>handleUnicornFiles(fileInput.files);
+
+  if(dropZone){
+    ['dragenter','dragover'].forEach(ev=>dropZone.addEventListener(ev,e=>{e.preventDefault();e.stopPropagation();dropZone.classList.add('dragover');}));
+    ['dragleave','drop'].forEach(ev=>dropZone.addEventListener(ev,e=>{e.preventDefault();e.stopPropagation();dropZone.classList.remove('dragover');}));
+    dropZone.addEventListener('drop',e=>handleUnicornFiles(e.dataTransfer?.files));
+  }
+}
+
+function readFplcPhasesFromDOM(){
+  const cards=[...document.querySelectorAll('[data-phase-card]')];
+  return cards.map(card=>{const p={};card.querySelectorAll('input,select,textarea').forEach(el=>{if(!el.name)return;const key=el.name.replace(/^phase_/,'');let v=el.value;if(el.type==='number'&&v!=='')v=Number(v);p[key]=v;});p.type=p.type||'Other';p.name=p.type;p.source=p.source||card.dataset.source||'manual';return p;});
+}
+function bindOperationFormEvents(){
+  const typeSelect=document.getElementById('operationTypeSelect');
+  const holder=document.getElementById('operationDynamicFields');
+  if(!typeSelect||!holder) return;
+
+  const redraw=(preserve=true)=>{
+    let values={};
+    if(preserve){
+      const form=document.getElementById('modalForm');
+      if(form){ for(const [k,v] of new FormData(form).entries()) values[k]=v; }
+    }
+    holder.innerHTML=operationFieldsHTML(typeSelect.value,values);
+
+    const purpose=document.getElementById('centrifugationPurpose');
+    if(purpose){
+      purpose.onchange=()=>{
+        const form=document.getElementById('modalForm');
+        const vals={}; for(const [k,v] of new FormData(form).entries()) vals[k]=v;
+        holder.innerHTML=operationFieldsHTML('Centrifugation',vals);
+        bindOperationFormEvents();
+      };
+    }
+
+    if(typeSelect.value==='FPLC chromatography') bindFplcControls();
+    if(typeSelect.value==='Cell lysis') bindLysisControls();
+    if(typeSelect.value==='QC / analytics') bindQCControls();
+    if(typeSelect.value==='Centrifugation') bindCentrifugeControls();
+  };
+
+  typeSelect.onchange=()=>redraw(false);
+
+  const purpose=document.getElementById('centrifugationPurpose');
+  if(purpose) purpose.onchange=()=>redraw(true);
+
+  if(typeSelect.value==='FPLC chromatography') bindFplcControls();
+    if(typeSelect.value==='Cell lysis') bindLysisControls();
+    if(typeSelect.value==='QC / analytics') bindQCControls();
+    if(typeSelect.value==='Centrifugation') bindCentrifugeControls();
+}
+
+function poolAliquotRowsHTML(items=[]){
+  const arr=Array.isArray(items)?items:[];
+  return arr.map((a,i)=>`<div class="stock-row" data-pool-aliquot-row><div class="stock-grid">
+    ${input(`aliquot_label_${i}`,'Aliquot / tube label',a.label||'')}
+    ${input(`aliquot_volume_ml_${i}`,'Aliquot volume (mL)',a.volume_ml??'',{type:'number',step:'any'})}
+    ${input(`aliquot_concentration_mg_ml_${i}`,'Concentration (mg/mL)',a.concentration_mg_ml??'',{type:'number',step:'any'})}
+    <div class="field"><label>&nbsp;</label><button type="button" class="btn ghost small" data-remove-pool-aliquot="${i}">Remove</button></div>
+    ${input(`aliquot_site_${i}`,'Site / lab',a.location?.site||'')}
+    ${input(`aliquot_storage_unit_${i}`,'Storage unit',a.location?.storage_unit||'',{list:'storage-units'})}
+    ${input(`aliquot_compartment_${i}`,'Compartment / side',a.location?.compartment||'')}
+    ${input(`aliquot_shelf_rack_${i}`,'Shelf / rack',a.location?.shelf_rack||'')}
+    ${input(`aliquot_box_${i}`,'Box',a.location?.box||'')}
+    ${input(`aliquot_position_${i}`,'Position',a.location?.position||'')}
+  </div></div>`).join('');
+}
+
+function poolForm(prefill={}) {
+  const pools=state.data.pools.filter(po=>po.purification_id===Number(prefill.purification_id)).map(po=>({value:po.id,label:`${po.pool_id} — ${po.label||'pool'}`}));
+  return `<form id="modalForm"><div class="form-grid">
+    <input type="hidden" name="purification_id" value="${esc(prefill.purification_id||'')}">
+    ${select('parent_pool_id','Parent pool / branch',pools,'',{placeholder:'Top-level pool'})}
+    ${input('label','Pool label','')}
+    ${input('volume_ml','Logical pool volume (mL)','',{type:'number',step:'any'})}
+    ${input('concentration_mg_ml','Pool concentration (mg/mL)','',{type:'number',step:'any'})}
+    ${input('buffer','Buffer','',{list:'buffers'})}
+    ${input('status','Status','')}
+    ${input('destination','Destination / use','',{help:'Scientific destination, e.g. SEC, crystallography, assay.'})}
+
+    <div class="section-title">Physical aliquots / tubes</div>
+    <div class="smart-note">A logical pool can be split into several physical tubes. Each aliquot can have its own volume, concentration and location. If no aliquots are added, PurifyLog stores the pool as one physical sample.</div>
+    <div id="poolAliquotRows" class="stock-list"></div>
+    <div class="full"><button type="button" class="btn small" id="addPoolAliquotBtn">+ Add physical aliquot / tube</button></div>
+
+    <div class="section-title">Fallback pool location</div>
+    ${locationFieldsHTML('pool_location',prefill.location||{},'Used only when the pool is not split into explicit aliquots')}
+    ${textarea('notes','Notes','',{full:true})}
+    ${datalist('buffers','Buffers')}${datalist('storage-units','Storage units')}
+  </div></form>`;
+}
+
+function bindPoolFormEvents(){
+  const holder=document.getElementById('poolAliquotRows'),add=document.getElementById('addPoolAliquotBtn');
+  if(!holder||!add)return;
+  const read=()=>[...holder.querySelectorAll('[data-pool-aliquot-row]')].map((row,i)=>({
+    label:row.querySelector(`[name="aliquot_label_${i}"]`)?.value||'',
+    volume_ml:row.querySelector(`[name="aliquot_volume_ml_${i}"]`)?.value||'',
+    concentration_mg_ml:row.querySelector(`[name="aliquot_concentration_mg_ml_${i}"]`)?.value||'',
+    location:{site:row.querySelector(`[name="aliquot_site_${i}"]`)?.value||'',storage_unit:row.querySelector(`[name="aliquot_storage_unit_${i}"]`)?.value||'',compartment:row.querySelector(`[name="aliquot_compartment_${i}"]`)?.value||'',shelf_rack:row.querySelector(`[name="aliquot_shelf_rack_${i}"]`)?.value||'',box:row.querySelector(`[name="aliquot_box_${i}"]`)?.value||'',position:row.querySelector(`[name="aliquot_position_${i}"]`)?.value||''}
+  }));
+  const redraw=arr=>{holder.innerHTML=poolAliquotRowsHTML(arr);holder.querySelectorAll('[data-remove-pool-aliquot]').forEach(btn=>btn.onclick=()=>{const a=read();a.splice(Number(btn.dataset.removePoolAliquot),1);redraw(a);});};
+  add.onclick=()=>{const a=read();a.push({label:'',volume_ml:'',concentration_mg_ml:'',location:{}});redraw(a);};
+  redraw([]);
+}
+
+function libraryForm(prefill={}) {
+  return `<form id="modalForm"><div class="form-grid">
+    ${select('category','Category',state.data.library_categories,prefill.category,{placeholder:'Choose category…'})}
+    ${input('value','Value','')}
+    ${textarea('notes','Notes','',{full:true})}
+  </div></form>`;
+}
+
+
+function manufacturerForm(){return `<form id="modalForm"><div class="form-grid">${input('name','Manufacturer name','',{required:true})}${input('legacy_name','Legacy / former name','')}${input('website','Website / reference','')}${textarea('notes','Notes','',{full:true})}</div></form>`;}
+function equipmentModelForm(){
+  const m=(state.data.manufacturers||[]).map(x=>({value:x.id,label:x.name}));const c=(state.data.equipment_categories||[]).map(x=>({value:x.id,label:x.name}));
+  return `<form id="modalForm"><div class="form-grid">${select('manufacturer_id','Manufacturer',m,'',{placeholder:'Choose manufacturer…'})}${select('category_id','Equipment category',c,'',{placeholder:'Choose category…'})}${input('model_name','Model name','',{required:true})}${input('legacy_brand','Legacy brand','')}${input('product_code','Product code','')}${textarea('notes','Notes','',{full:true})}</div></form>`;
+}
+function equipmentInstanceForm(){
+  const models=(state.data.equipment_models||[]).map(x=>({value:x.id,label:`${x.manufacturer} — ${x.model_name} (${x.category})`}));
+  return `<form id="modalForm"><div class="form-grid">${select('equipment_model_id','Equipment model',models,'',{placeholder:'Choose model…'})}${input('asset_tag','Asset tag','',{help:'Label on the instrument, e.g. CEN-01. Used to match rows in the Excel workbook.'})}${input('display_name','Lab display name','',{help:'e.g. Avanti 1, ÄKTA Pure 2'})}${input('serial_number','Serial number','')}${rawSelect('status','Status',['Active','In repair','Out of service','Retired'],'Active')}${input('last_service_date','Last service','',{type:'date'})}${input('next_service_due','Next service due','',{type:'date',help:'Shown on the dashboard 30 days before it is due.'})}${locationFieldsHTML('instance_location',{},'Instrument location')}${textarea('notes','Notes','',{full:true})}${datalist('storage-units','Storage units')}</div></form>`;
+}
+function rotorModelForm(){
+  const m=(state.data.manufacturers||[]).map(x=>({value:x.id,label:x.name}));const centrifuges=(state.data.equipment_models||[]).filter(x=>x.category==='Centrifuge').map(x=>({value:x.id,label:`${x.manufacturer} — ${x.model_name}`}));
+  return `<form id="modalForm"><div class="form-grid">${select('manufacturer_id','Manufacturer',m,'',{placeholder:'Choose manufacturer…'})}${input('name','Rotor model','',{required:true})}${input('rotor_type','Rotor type','')}${input('max_rpm','Maximum RPM','',{type:'number',step:'any'})}${input('max_rcf_xg','Maximum RCF (×g)','',{type:'number',step:'any'})}${input('capacity','Capacity','')}${select('compatible_equipment_model_id','Compatible centrifuge model',centrifuges,'',{placeholder:'Optional'})}${textarea('notes','Notes','',{full:true})}</div></form>`;
+}
+function columnModelForm(){
+  const m=(state.data.manufacturers||[]).map(x=>({value:x.id,label:x.name}));const t=(state.data.separation_techniques||[]).map(x=>({value:x.id,label:x.name}));
+  return `<form id="modalForm"><div class="form-grid">${select('manufacturer_id','Manufacturer',m,'',{placeholder:'Choose manufacturer…'})}${select('technique_id','Technique',t,'',{placeholder:'Choose technique…'})}${input('name','Column model name','',{required:true})}${input('product_family','Product family','')}${input('product_code','Product code','')}${input('legacy_brand','Legacy brand','')}${input('column_volume_ml','Column volume (mL)','',{type:'number',step:'any'})}${input('recommended_flow_ml_min','Recommended flow (mL/min)','',{type:'number',step:'any'})}${input('max_flow_ml_min','Maximum flow (mL/min)','',{type:'number',step:'any'})}${input('pressure_reference_mpa','Pressure reference (MPa)','',{type:'number',step:'any'})}${input('pressure_reference_type','Pressure reference type','')}${input('media_name','Medium / resin','')}${input('source_note','Specification source / note','',{full:true})}${textarea('notes','Notes','',{full:true})}</div></form>`;
+}
+function columnInstanceForm(){
+  const models=(state.data.column_models||[]).map(x=>({value:x.id,label:`${x.manufacturer} — ${x.name}`}));
+  return `<form id="modalForm"><div class="form-grid">${select('column_model_id','Column model',models,'',{placeholder:'Choose column model…'})}${input('asset_tag','Lab column ID / asset tag','')}${input('serial_number','Serial number','')}${input('first_used_date','First used date','',{type:'date'})}${input('run_count','Existing run count','0',{type:'number',step:'1',min:'0'})}${input('last_cleaned_date','Last cleaned (CIP)','',{type:'date'})}${rawSelect('status','Status',['Active','In repair','Out of service','Retired'],'Active')}${locationFieldsHTML('column_instance_location',{},'Column storage location')}${textarea('notes','Notes','',{full:true})}${datalist('storage-units','Storage units')}</div></form>`;
+}
+function sampleMoveForm(prefill={}){
+  const s=(state.data.physical_samples||[]).find(x=>Number(x.id)===Number(prefill.physical_sample_id))||{};
+  return `<form id="modalForm"><div class="form-grid"><input type="hidden" name="physical_sample_id" value="${esc(prefill.physical_sample_id||'')}"><div class="smart-note">Moving <b>${esc(s.sample_code||'sample')}</b> will close its current location record and create a new location-history entry.</div>${locationFieldsHTML('move_location',s.location||{},'New physical location')}${input('move_note','Move note','Moved')}${datalist('storage-units','Storage units')}</div></form>`;
+}
+
+function modalHTML() {
+  const m = state.modal;
+  let body='';
+  if (m.type==='construct') body=constructForm(m.record||{});
+  if (m.type==='plate') body=plateForm(m.prefill||{});
+  if (m.type==='expression') body=expressionForm(m.prefill||{});
+  if (m.type==='purification') body=purificationForm(m.prefill||{});
+  if (m.type==='operation') body=operationForm(m.prefill||{});
+  if (m.type==='pool') body=poolForm(m.prefill||{});
+  if (m.type==='library') body=libraryForm(m.prefill||{});
+  if (m.type==='manufacturer') body=manufacturerForm();
+  if (m.type==='equipment-model') body=equipmentModelForm();
+  if (m.type==='equipment-instance') body=equipmentInstanceForm();
+  if (m.type==='rotor-model') body=rotorModelForm();
+  if (m.type==='column-model') body=columnModelForm();
+  if (m.type==='column-instance') body=columnInstanceForm();
+  if (m.type==='sample-move') body=sampleMoveForm(m.prefill||{});
+  return `<div class="modal-backdrop"><div class="modal ${m.narrow?'narrow':''}"><div class="modal-header"><h3>${esc(m.title)}</h3><button class="btn ghost" data-action="close-modal">×</button></div><div class="modal-body">${body}</div><div class="modal-footer"><button class="btn" data-action="close-modal">Cancel</button><button class="btn primary" data-action="save-modal">Save</button></div></div></div>`;
+}
+
+function formObject(form) {
+  const fd = new FormData(form);
+  const out = {};
+  for (const [k,v] of fd.entries()) out[k]=v;
+  for (const k of ['construct_id','source_plate_id','expression_batch_id','source_pool_id','purification_id','parent_pool_id','sequence_length','manufacturer_id','category_id','equipment_model_id','compatible_equipment_model_id','technique_id','column_model_id','column_instance_id','physical_sample_id']) {
+    if (out[k] === '') out[k] = null;
+    else if (out[k] !== undefined) out[k] = Number(out[k]);
+  }
+  for (const k of ['culture_volume_l','temperature_c','pellet_mass_g','pellet_tube_count','molecular_weight_kda','extinction_coefficient','theoretical_pi','volume_ml','concentration_mg_ml','starting_volume_ml','final_volume_ml','rcf_xg','rpm','duration_min','pressure_bar','pressure_psi','cycles','pore_size_um','flow_rate_ml_min','max_flow_rate_ml_min','equilibration_cv','wash_cv','ph','injection_volume_ml','mwco_kda','column_volume_ml','pressure_limit_mpa','uv1_nm','exchange_cycles','storage_temperature_c','aliquot_volume_ml','sonication_amplitude_percent','pulse_on_s','pulse_off_s','freeze_temperature_c','thaw_temperature_c','wavelength_nm','a280_absorbance','dilution_factor','pathlength_mm','dls_radius_nm','pdi','max_rpm','max_rcf_xg','column_volume_ml','recommended_flow_ml_min','pressure_reference_mpa','run_count']) {
+    if (out[k] === '') out[k] = null;
+    else if (out[k] !== undefined) out[k] = Number(out[k]);
+  }
+  return out;
+}
+
+async function legacySaveModal() {
+  const m = state.modal;
+  const form = document.getElementById('modalForm');
+  const data = formObject(form);
+  try {
+    if (m.type==='construct') {
+      if (!data.target_name?.trim()) throw new Error('Target / protein name is required.');
+      data.physical_stocks=[...form.querySelectorAll('[data-stock-row]')].map((row,i)=>({
+        stock_type:form.elements[`stock_type_${i}`]?.value||'',
+        label:form.elements[`stock_label_${i}`]?.value||'',
+        amount:form.elements[`stock_amount_${i}`]?.value||'',
+        location:{site:form.elements[`stock_site_${i}`]?.value||'',storage_unit:form.elements[`stock_storage_unit_${i}`]?.value||'',compartment:form.elements[`stock_compartment_${i}`]?.value||'',shelf_rack:form.elements[`stock_shelf_rack_${i}`]?.value||'',box:form.elements[`stock_box_${i}`]?.value||'',position:form.elements[`stock_position_${i}`]?.value||''}
+      })).filter(s=>s.stock_type||s.label||Object.values(s.location).some(Boolean));
+      for(const k of Object.keys(data)) if(k.startsWith('stock_')) delete data[k];
+      if (m.record?.id) await api(`/api/constructs/${m.record.id}`,{method:'PUT',body:JSON.stringify(data)});
+      else await api('/api/constructs',{method:'POST',body:JSON.stringify(data)});
+    } else if (m.type==='plate') {
+      if (!data.construct_id && !m.record) throw new Error('Choose a construct.');
+      const ab=[]; [...form.querySelectorAll('[data-plate-antibiotic-row]')].forEach((row,i)=>{const name=form.elements[`plate_antibiotic_name_${i}`]?.value.trim();if(!name)return;const raw=form.elements[`plate_antibiotic_conc_${i}`]?.value||'';ab.push({name,concentration:raw===''?null:Number(raw),unit:form.elements[`plate_antibiotic_unit_${i}`]?.value||'µg/mL'});});
+      data.antibiotics=ab;
+      data.location=locationObjectFromFields(data,'plate_location');
+      for(const k of Object.keys(data)) if(k.startsWith('plate_antibiotic_')||k.startsWith('plate_location_')) delete data[k];
+      if (m.record?.id) { delete data.construct_id; await api(`/api/plates/${m.record.id}`,{method:'PUT',body:JSON.stringify(data)}); }
+      else await api('/api/plates',{method:'POST',body:JSON.stringify(data)});
+    } else if (m.type==='expression') {
+      if (!data.construct_id && !m.record) throw new Error('Choose a construct.');
+      delete data.expression_system; delete data.scale;
+      const ab=[]; [...form.querySelectorAll('[data-antibiotic-row]')].forEach((row,i)=>{const name=row.querySelector('[name^="antibiotic_name_"]')?.value.trim();if(!name)return;const raw=row.querySelector('[name^="antibiotic_conc_"]')?.value||'';ab.push({name,concentration:raw===''?null:Number(raw),unit:row.querySelector('[name^="antibiotic_unit_"]')?.value||'µg/mL'});}); data.antibiotics=ab; data.antibiotic=ab.map(x=>x.name).join(' + ');
+      const starters=[]; [...form.querySelectorAll('[data-starter-row]')].forEach((row,i)=>{const num=n=>{const v=form.elements[n]?.value??'';return v===''?null:Number(v)};starters.push({source:form.elements[`starter_source_${i}`]?.value||'',host:form.elements[`starter_host_${i}`]?.value||'',medium:form.elements[`starter_medium_${i}`]?.value||'',volume_ml:num(`starter_volume_ml_${i}`),inoculum_used_ml:num(`starter_inoculum_used_ml_${i}`),temperature_c:num(`starter_temperature_c_${i}`),growth_time_h:num(`starter_growth_time_h_${i}`),notes:form.elements[`starter_notes_${i}`]?.value||''});}); data.starter_cultures=starters;
+      const tubeCount=Number(data.pellet_tube_count||0);const masses=[],pelletLocs=[];for(let i=1;i<=tubeCount;i++){const raw=form.elements[`pellet_mass_tube_${i}_g`]?.value??'';if(raw!==''){const n=Number(raw);if(!Number.isFinite(n)||n<0)throw new Error(`Invalid mass for pellet tube ${i}.`);masses.push(n);}else masses.push(null);pelletLocs.push({site:form.elements[`pellet_loc_site_${i}`]?.value||'',storage_unit:form.elements[`pellet_loc_storage_unit_${i}`]?.value||'',compartment:form.elements[`pellet_loc_compartment_${i}`]?.value||'',shelf_rack:form.elements[`pellet_loc_shelf_rack_${i}`]?.value||'',box:form.elements[`pellet_loc_box_${i}`]?.value||'',position:form.elements[`pellet_loc_position_${i}`]?.value||''});}data.pellet_masses_g=masses.map(x=>x===null?null:x);data.pellet_mass_total_g=masses.filter(x=>x!==null).length?masses.filter(x=>x!==null).reduce((a,b)=>a+b,0):null;data.pellet_mass_g=data.pellet_mass_total_g;data.pellet_locations=pelletLocs;
+      for(const k of Object.keys(data)) if(k.startsWith('starter_')||k.startsWith('pellet_loc_')||k.startsWith('pellet_mass_tube_')) delete data[k];
+      if (m.record?.id) { delete data.construct_id; await api(`/api/expressions/${m.record.id}`,{method:'PUT',body:JSON.stringify(data)}); }
+      else await api('/api/expressions',{method:'POST',body:JSON.stringify(data)});
+    } else if (m.type==='purification') {
+      if (!data.expression_batch_id && !m.record) throw new Error('Choose an expression batch.');
+      data.location=locationObjectFromFields(data,'pur_location');
+      for(const k of Object.keys(data)) if(k.startsWith('pur_location_')) delete data[k];
+      if (m.record?.id) { delete data.expression_batch_id; delete data.source_pool_id; await api(`/api/purifications/${m.record.id}`,{method:'PUT',body:JSON.stringify(data)}); }
+      else await api('/api/purifications',{method:'POST',body:JSON.stringify(data)});
+    } else if (m.type==='operation') {
+      if (!data.operation_type) throw new Error('Choose an operation type.');
+      const builtins=['Cell lysis','Centrifugation','Filtration','FPLC chromatography','Buffer exchange / dialysis','QC / analytics','Storage'];
+      if ((data.operation_type==='Other / free text'||!builtins.includes(data.operation_type))&&!data.custom_operation_name?.trim()) throw new Error('Enter a name for the free-text operation.');
+      if(data.operation_type==='FPLC chromatography'){
+        if(!data.fplc_technique) throw new Error('Choose the FPLC technique.');
+        if(data.custom_column_name?.trim()){data.column_name=data.custom_column_name.trim();if(!data.column_manufacturer)data.column_manufacturer='Custom / user-defined';} delete data.custom_column_name;
+        data.fplc_method={entry_mode:state.modal?.importedMethodFileId?'imported+manual':'manual-first',detail_level:form.elements.method_detail_level?.value||'basic',method_name:form.elements.method_name?.value||'',imported_file_id:state.modal?.importedMethodFileId||m.record?.fplc_method?.imported_file_id||null,phases:readFplcPhasesFromDOM()};
+        const segs=structuredClone(state.modal?.fplcImports||m.record?.fplc_run_segments||[]);
+        segs.forEach((r,i)=>{const get=n=>form.elements[n]?.value;const role=get(`run_role_${i}`),status=get(`run_status_${i}`),st=get(`run_start_${i}`),pc=get(`run_pause_count_${i}`),nt=get(`run_notes_${i}`);if(role!==undefined)r.segment_role=role;if(status!==undefined)r.execution_status=status;if(st!==undefined)r.start_time=st;if(pc!==undefined)r.pause_count=pc===''?null:Number(pc);if(nt!==undefined)r.notes=nt;});
+        data.fplc_run_segments=segs;
+        data.method_name=data.fplc_method.method_name;
+        for(const k of Object.keys(data)) if(k.startsWith('phase_')||k.startsWith('run_role_')||k.startsWith('run_status_')||k.startsWith('run_start_')||k.startsWith('run_pause_count_')||k.startsWith('run_notes_')) delete data[k];
+      }
+      if(m.record?.id) await api(`/api/operations/${m.record.id}`,{method:'PUT',body:JSON.stringify(data)});
+      else await api('/api/operations',{method:'POST',body:JSON.stringify(data)});
+    } else if (m.type==='pool') {
+      data.location=locationObjectFromFields(data,'pool_location');
+      data.aliquots=[...form.querySelectorAll('[data-pool-aliquot-row]')].map((row,i)=>{const n=k=>{const v=form.elements[k]?.value??'';return v===''?null:Number(v)};return {label:form.elements[`aliquot_label_${i}`]?.value||'',volume_ml:n(`aliquot_volume_ml_${i}`),concentration_mg_ml:n(`aliquot_concentration_mg_ml_${i}`),location:{site:form.elements[`aliquot_site_${i}`]?.value||'',storage_unit:form.elements[`aliquot_storage_unit_${i}`]?.value||'',compartment:form.elements[`aliquot_compartment_${i}`]?.value||'',shelf_rack:form.elements[`aliquot_shelf_rack_${i}`]?.value||'',box:form.elements[`aliquot_box_${i}`]?.value||'',position:form.elements[`aliquot_position_${i}`]?.value||''}};}).filter(a=>a.label||a.volume_ml!=null||Object.values(a.location).some(Boolean));
+      for(const k of Object.keys(data)) if(k.startsWith('pool_location_')||k.startsWith('aliquot_')) delete data[k];
+      await api('/api/pools',{method:'POST',body:JSON.stringify(data)});
+    } else if (m.type==='library') {
+      if (!data.category || !data.value?.trim()) throw new Error('Category and value are required.');
+      await api('/api/libraries',{method:'POST',body:JSON.stringify(data)});
+    } else if (m.type==='manufacturer') {
+      await api('/api/manufacturers',{method:'POST',body:JSON.stringify(data)});
+    } else if (m.type==='equipment-model') {
+      await api('/api/equipment-models',{method:'POST',body:JSON.stringify(data)});
+    } else if (m.type==='equipment-instance') {
+      data.location=locationObjectFromFields(data,'instance_location');for(const k of Object.keys(data))if(k.startsWith('instance_location_'))delete data[k];
+      await api('/api/equipment-instances',{method:'POST',body:JSON.stringify(data)});
+    } else if (m.type==='rotor-model') {
+      data.compatible_equipment_model_ids=data.compatible_equipment_model_id?[data.compatible_equipment_model_id]:[];delete data.compatible_equipment_model_id;
+      await api('/api/rotor-models',{method:'POST',body:JSON.stringify(data)});
+    } else if (m.type==='column-model') {
+      await api('/api/column-models',{method:'POST',body:JSON.stringify(data)});
+    } else if (m.type==='column-instance') {
+      data.location=locationObjectFromFields(data,'column_instance_location');for(const k of Object.keys(data))if(k.startsWith('column_instance_location_'))delete data[k];
+      await api('/api/column-instances',{method:'POST',body:JSON.stringify(data)});
+    } else if (m.type==='sample-move') {
+      data.location=locationObjectFromFields(data,'move_location');data.note=data.move_note||'Moved';delete data.move_note;for(const k of Object.keys(data))if(k.startsWith('move_location_'))delete data[k];
+      await api('/api/sample-moves',{method:'POST',body:JSON.stringify(data)});
+    }
+    state.modal=null;
+    await refresh();
+    toast('Saved.');
+    return true;
+  } catch (e) { toast(e.message,true); return false; }
+}
+
+async function del(endpoint,id,label) {
+  if (!confirm(`Delete ${label}? Related child records may also be deleted.`)) return;
+  try { await api(`/api/${endpoint}/${id}`,{method:'DELETE'}); await refresh(); toast('Deleted.'); }
+  catch(e){ toast(e.message,true); }
+}
+
+function bindEvents() {
+  // Modal form binders run once per modal in ui.js renderModal().
+  document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{
+    state.page=b.dataset.page; state.selectedConstruct=null; state.selectedPurification=null; state.selectedExpression=null; state.search=''; render();
+  });
+  const s=document.getElementById('searchBox'); if(s) s.oninput=()=>{state.search=s.value; render(); const n=document.getElementById('searchBox'); if(n){n.focus(); n.setSelectionRange(n.value.length,n.value.length);}};
+  document.querySelectorAll('[data-action]').forEach(el=>{
+    el.onclick=async()=>{
+      const a=el.dataset.action; const id=Number(el.dataset.id||0);
+      if(a==='new-construct') state.modal={type:'construct',title:'New construct'};
+      else if(a==='edit-construct') { const r=state.data.constructs.find(x=>x.id===id); state.modal={type:'construct',title:`Edit ${r.internal_id}`,record:r}; }
+      else if(a==='view-construct') { state.selectedConstruct=id; state.page='constructs'; }
+      else if(a==='back-constructs') state.selectedConstruct=null;
+      else if(a==='new-plate') state.modal={type:'plate',title:'New plate / transformation record',prefill:{}};
+      else if(a==='new-plate-for-construct') state.modal={type:'plate',title:'New plate / transformation record',prefill:{construct_id:id}};
+      else if(a==='new-expression') state.modal={type:'expression',title:'New expression batch',prefill:{construct_id:Number(el.dataset.constructId||0)||''}};
+      else if(a==='new-purification') state.modal={type:'purification',title:'New purification',prefill:{expression_batch_id:Number(el.dataset.expressionId||0)||''}};
+      else if(a==='open-purification') { state.selectedPurification=id; state.page='purifications'; }
+      else if(a==='back-purifications') state.selectedPurification=null;
+      else if(a==='new-operation') state.modal={type:'operation',title:'Add purification operation',prefill:{purification_id:Number(el.dataset.purificationId)}};
+      else if(a==='edit-operation') { const r=state.data.operations.find(x=>x.id===id); state.modal={type:'operation',title:`Edit ${operationDisplayName(r)}`,prefill:r,record:r,fplcImports:structuredClone(r.fplc_run_segments||[])}; }
+      else if(a==='new-pool') state.modal={type:'pool',title:'Add pool / branch',prefill:{purification_id:Number(el.dataset.purificationId)}};
+      else if(a==='new-library') state.modal={type:'library',title:'Add library item',narrow:true,prefill:{category:el.dataset.category||''}};
+      else if(a==='new-manufacturer') state.modal={type:'manufacturer',title:'Add manufacturer',narrow:true};
+      else if(a==='new-equipment-model') state.modal={type:'equipment-model',title:'Add equipment model'};
+      else if(a==='new-equipment-instance') state.modal={type:'equipment-instance',title:'Register physical instrument'};
+      else if(a==='new-rotor-model') state.modal={type:'rotor-model',title:'Add centrifuge rotor'};
+      else if(a==='new-column-model') state.modal={type:'column-model',title:'Add chromatography column model'};
+      else if(a==='new-column-instance') state.modal={type:'column-instance',title:'Register physical column'};
+      else if(a==='move-sample') state.modal={type:'sample-move',title:'Move / locate physical sample',prefill:{physical_sample_id:id}};
+      else if(a==='close-modal') state.modal=null;
+      else if(a==='save-modal') { await saveModal(); return; }
+      else if(a==='delete-construct') { state.selectedConstruct=null; await del('constructs',id,'construct'); return; }
+      else if(a==='delete-plate') { await del('plates',id,'plate'); return; }
+      else if(a==='delete-expression') { await del('expressions',id,'expression batch'); return; }
+      else if(a==='delete-purification') { state.selectedPurification=null; await del('purifications',id,'purification run'); return; }
+      else if(a==='delete-library') { await del('libraries',id,'library item'); return; }
+      else if(a==='delete-operation') { await del('operations',id,'operation'); return; }
+      else if(a==='delete-pool') { await del('pools',id,'pool'); return; }
+      else if(a==='backup-all') { await downloadFullBackup(); toast('Complete data backup downloaded.'); return; }
+      else if(a==='backup-db') { await downloadDatabaseBackup(); toast('SQLite backup downloaded.'); return; }
+      else if(a==='export-json') { await downloadExport(); toast('JSON export downloaded.'); return; }
+      else if(a==='import-json') {
+        if (!confirm('Import a PurifyLog JSON file into this professional database? The current importer requires an empty database.')) return;
+        try { const ok=await chooseImportFile(); if(ok){ state.selectedConstruct=null; state.selectedPurification=null; await refresh(); toast('PurifyLog data imported.'); } } catch(e){ toast(e.message,true); } return;
+      }
+      else if(a==='demo') {
+        if (!confirm('Load the included synthetic demo records into this empty database?')) return;
+        try { await api('/api/demo',{method:'POST',body:'{}'}); await refresh(); toast('Demo data loaded.'); } catch(e){toast(e.message,true);} return;
+      }
+      render();
+    };
+  });
+}
+
+// Start-up happens in ui.js, which is loaded after this script and extends it.
+</script>
+<script src="/lab.js" data-module="lab"></script>
+<script src="/report.js"></script>
+<script src="/plan.js"></script>
+<script src="/ui.js"></script>
+</body>
+</html>

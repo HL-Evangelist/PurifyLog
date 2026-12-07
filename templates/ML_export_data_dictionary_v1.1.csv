@@ -1,0 +1,120 @@
+table,column,type,unit,expert_s2,description
+records,record_pid,string,,,"Persistent ID of this record: expression PID, plus '/' and purification PID when purified."
+records,expression_pid,string,,,Persistent ID (UUID) of the expression batch; pseudonym when anonymised.
+records,purification_pid,string,,,Persistent ID of the purification run; empty when the expression was not purified.
+records,construct_pid,string,,,Persistent ID of the construct; joins constructs.csv.
+records,expression_code,string,,,Local expression ID used in the lab.
+records,purification_code,string,,,Local purification ID used in the lab.
+records,confidential,boolean,,,"Target marked confidential; identity, identifiers and sequences withheld when anonymised."
+records,expression_system,category,,,"bacterial, insect, mammalian, cell_free, yeast, plant, other."
+records,expert_template,category,,,"EXPERT S2 template used: bacterial, insect, mammalian, cell_free."
+records,scale,category,,,"small_scale_screen, scale_up, other."
+records,host,string,,E1,Expression host / cell line / lysate source.
+records,host_ncbi_taxonomy_id,string,,,NCBI Taxonomy ID of the host (from Lab setup).
+records,host_cellosaurus_id,string,,,Cellosaurus accession (RRID) of the cell line (from Lab setup).
+records,medium,string,,E2,Medium name.
+records,culture_volume_l,number,L,E3,Culture volume.
+records,cell_free_reaction_ml,number,mL,CFE11,Cell-free reaction volume.
+records,temperature_c,number,°C,E4,Expression temperature (after induction).
+records,pre_induction_temperature_c,number,°C,EB1,Temperature before induction.
+records,induction_od600,number,,EB2,OD600 at induction.
+records,inducer,string,,EB3,Inducer (e.g. IPTG).
+records,inducer_concentration,number,see inducer_unit,EB3,Inducer concentration.
+records,inducer_unit,category,,,Unit of inducer_concentration.
+records,expression_time_h,number,h,E8,Expression (post-induction) or reaction time.
+records,agitation_rpm,number,rpm,E6,Shaking speed.
+records,vessel_type,string,,E7,Growth container.
+records,moi,number,,EI3/EM3,Multiplicity of infection.
+records,cell_density_per_ml,number,cells/mL,EI4/EM5,Cell density at transfection / infection.
+records,total_expression,ordinal,,E13,Soluble expression level: none < low < medium < high.
+records,soluble_fraction_percent,number,%,,Measured soluble fraction.
+records,expression_outcome,category,,,Outcome recorded on the expression batch.
+records,purified,boolean,,P4,Target purified (yes/no).
+records,purification_outcome,category,,,Outcome recorded on the purification run.
+records,n_purification_steps,integer,,,Number of EXPERT purification steps identified (0-3).
+records,step1_method,string,,P1,Purification step 1 (technique and column).
+records,step2_method,string,,P8,Purification step 2.
+records,step3_method,string,,P11,Purification step 3.
+records,step1_yield_mg_per_l,number,mg/L,P7,Yield after step 1 per litre of culture (or of cell-free reaction).
+records,step2_yield_mg_per_l,number,mg/L,P10,Yield after step 2.
+records,step3_yield_mg_per_l,number,mg/L,P13,Yield after step 3.
+records,final_yield_mg,number,mg,,Mass in the pool(s) marked final (volume x concentration).
+records,final_yield_mg_per_l,number,mg/L,,Final mass per litre of culture (or of cell-free reaction).
+records,tag_removal,string,,P14,Tag removal step.
+records,final_buffer,string,,P15,Final buffer in EXPERT notation.
+records,final_buffer_ph,number,,P15,pH of the final buffer.
+records,final_purity_percent,number,%,Q1,Purity of the final pool (first final pool if several).
+records,aggregation_status,category,,Q2,"monodisperse, broad, multimeric, aggregated."
+records,tm_c,number,°C,Q3,Thermal unfolding midpoint.
+records,ms_identity_confirmed,boolean,,Q4,Identity / size confirmed by mass spectrometry.
+records,label_expressed,boolean,,,"Derived: target detected (any expression level, or purified). Empty if unknown."
+records,label_soluble,boolean,,,Derived: soluble expression low/medium/high = true; none or 'insoluble' outcome = false.
+records,label_purified,boolean,,,Derived from P4 / purification outcome.
+records,expert_critical_filled,integer,,,Critical EXPERT fields filled for this record.
+records,expert_critical_total,integer,,,Critical EXPERT fields applicable to this record.
+records,expert_score_suggested,integer,,,PurifyLog's suggested completeness score (1-10).
+records,expert_score,integer,,O2,Completeness score entered by depositor / curator.
+records,not_applicable_s2,string,,,EXPERT S2 IDs not applicable to this record (semicolon-separated).
+records,recorded_on,date,,,Observation date of the expression batch.
+records,created_by_orcid,string,,,ORCID iD of the person who created the expression record (if they agreed to be named).
+constructs,construct_pid,string,,,Persistent ID (UUID) of the construct; pseudonym when anonymised.
+constructs,construct_code,string,,,Local construct ID.
+constructs,confidential,boolean,,,Marked confidential in PurifyLog.
+constructs,target_name,string,,T1,Target name (withheld when anonymised).
+constructs,domain_boundaries,string,,T1,Domain / residue boundaries.
+constructs,tag_fusion,string,,T1,Tags and fusions.
+constructs,source_organism,string,,T3,Species the target comes from.
+constructs,ncbi_taxonomy_id,string,,T3,NCBI Taxonomy ID of the source organism.
+constructs,gene_name,string,,T2,Gene symbol.
+constructs,uniprot_accession,string,,T4,UniProt accession.
+constructs,pdb_ids,string,,T6,"PDB IDs, comma-separated."
+constructs,localisation,category,,T5,Predicted localisation.
+constructs,addgene_id,string,,,Addgene plasmid ID.
+constructs,sequence_accession,string,,,GenBank / ENA / RefSeq accession(s).
+constructs,vector_backbone,string,,C4,Expression vector.
+constructs,cleavage_protease,string,,,Protease used to remove the tag.
+constructs,sequence_scope,category,,C2,"full_expressed (incl. tags), mature or unknown."
+constructs,sequence_verified,category,,,"yes, no, not_assessed."
+constructs,protein_length,integer,aa,,Length of the expressed protein sequence.
+constructs,molecular_weight_da,number,Da,,Calculated average mass (ProtParam convention).
+constructs,theoretical_pi,number,,,Calculated isoelectric point (Bjellqvist pK set).
+constructs,extinction_coefficient_cystines,number,M-1 cm-1,,ε280 assuming all Cys pairs form cystines (Pace et al. 1995).
+constructs,extinction_coefficient_reduced,number,M-1 cm-1,,ε280 assuming all Cys reduced.
+constructs,gravy,number,,,Grand average of hydropathy (Kyte-Doolittle).
+constructs,aromaticity,number,,,Fraction of F + W + Y.
+constructs,charge_ph7_4,number,,,Calculated net charge at pH 7.4.
+constructs,cysteines,integer,,,Number of Cys.
+constructs,protein_sequence,string,,C2,Expressed amino-acid sequence (withheld when anonymised).
+constructs,coding_dna_sequence,string,,C1,Coding DNA incl. tags and stop codon (withheld when anonymised).
+constructs,created_by_orcid,string,,,ORCID iD of the person who created the construct (if they agreed to be named).
+purification_steps,record_pid,string,,,Joins records.csv.
+purification_steps,purification_pid,string,,,Persistent ID of the purification run.
+purification_steps,step_no,integer,,,EXPERT purification step (1-3).
+purification_steps,operation_pid,string,,,Persistent ID of the operation.
+purification_steps,operation_type,category,,,Operation type as recorded.
+purification_steps,technique,string,,,Separation technique (chromatography).
+purification_steps,column_model,string,,,Column product.
+purification_steps,column_volume_ml,number,mL,,Column volume.
+purification_steps,flow_rate_ml_min,number,mL/min,,Flow rate.
+purification_steps,buffer,string,,P2,Process buffer in EXPERT notation.
+purification_steps,buffer_ph,number,,P2,pH of the process buffer.
+purification_steps,output_target_mass_mg,number,mg,,Measured target protein after the step.
+purification_steps,step_yield_mg_per_l,number,mg/L,P7/P10/P13,Yield after the step per litre of culture.
+buffer_components,owner_pid,string,,,Persistent ID of the record that holds the buffer.
+buffer_components,owner_type,category,,,"expression, purification, operation or pool."
+buffer_components,field,string,,,Which buffer field (e.g. final_buffer_composition).
+buffer_components,ph,number,,,Buffer pH.
+buffer_components,role,category,,,"BUFF, SALT, GLY, DET, RED, OTHER (EXPERT notation)."
+buffer_components,identity,string,,,Component name.
+buffer_components,concentration,number,see unit,,Component concentration.
+buffer_components,unit,category,,,"mM, % (w/v), % (v/v)."
+buffer_components,chebi_id,string,,,"ChEBI ID of the component, from the lab's Chemicals list (matched by name or other name)."
+buffer_components,pubchem_cid,string,,,"PubChem compound ID, from the lab's Chemicals list."
+contributors,person_pid,string,,,Persistent ID of the person in this database.
+contributors,name,string,,,Name as recorded.
+contributors,orcid,string,,,ORCID iD.
+contributors,orcid_url,string,,,https://orcid.org/…
+contributors,google_scholar_url,string,,,Google Scholar profile link.
+contributors,affiliation,string,,,Affiliation as recorded.
+contributors,ror_id,string,,,ROR ID of the institution.
+contributors,role,string,,,Role in the lab.

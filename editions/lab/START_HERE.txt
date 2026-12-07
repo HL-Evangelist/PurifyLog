@@ -1,0 +1,65 @@
+PURIFYLOG LAB MANAGER v0.6.1
+(edicao para tecnicos e gestores de laboratorio: tubos, caixas, etiquetas
+e manutencao do equipamento, numa base partilhada com contas)
+
+1. Extraia o ZIP completo para uma pasta gravavel.
+2. Windows: abra START_PURIFYLOG_WINDOWS.bat (duplo clique).
+   Mac: duplo clique em START_PURIFYLOG_MAC.command. Da primeira vez o
+   macOS pode pedir confirmacao: botao direito > Abrir.
+   Linux: sh START_PURIFYLOG_MAC_LINUX.sh
+3. No proprio computador, abra o endereco mostrado no terminal
+   (normalmente http://127.0.0.1:8765/) e crie o administrador.
+   Em alternativa: python app.py --create-admin
+4. Mantenha o terminal aberto enquanto o PurifyLog estiver em uso.
+
+QUAL DOWNLOAD?
+- ..._Windows.zip  traz o Python: nao e preciso instalar nada.
+- ..._macOS.zip    traz o Python para Macs com chip Apple (M1, M2...) e
+                   para Macs Intel; o lancador escolhe o certo.
+- sem sufixo       precisa de Python 3.8 ou mais recente ja instalado
+                   (qualquer sistema, incluindo Linux e Windows 7). No Mac
+                   serve o python3 que o macOS instala com as Command Line
+                   Tools (3.9). Os lancadores nao instalam nada.
+Da primeira vez, o Windows ou o macOS podem avisar que o programa vem da
+internet / de um programador nao identificado: Windows "Mais informacoes >
+Executar mesmo assim"; Mac "botao direito > Abrir" (ou Definicoes do
+Sistema > Privacidade e Seguranca > Abrir mesmo assim).
+Diagnostico: python launch.py --diagnose
+
+USAR NA REDE DO LABORATORIO
+Copie purifylog.conf.example para purifylog.conf, defina host = 0.0.0.0
+e, de preferencia, HTTPS. Ver docs/SHARED_SERVER.md.
+
+PRIMEIROS PASSOS
+- People: acrescente a equipa e crie as contas (palavra-passe temporaria).
+- Lab setup > Download workbook: equipamento, colunas e datas de servico
+  em Excel, LibreOffice ou Google Sheets; depois Import from Excel.
+- Sample inventory > Print labels e Scan into box (leitor de codigos QR).
+- Protocols: os protocolos do laboratorio. "Plan a purification" mostra
+  os passos, o que preparar, o equipamento (com avisos de manutencao) e
+  os resultados a registar; o painel Plan da purificacao mostra o que falta.
+  Um protocolo estabelecido ou ja usado fica com versao fixa; muda-lo
+  escreve a versao seguinte, com uma nota (botao Versions).
+- Maintenance: registe servicos, calibracoes, reparacoes e limpezas.
+- Backup & data: descarregue um backup completo e guarde-o noutro sitio.
+
+DADOS
+data/purifylog.sqlite e data/imports/ guardam os dados. O PurifyLog e uma
+base de dados, nao um caderno eletronico (ELN) validado. Os relatorios da
+experiencia ficam congelados, com o autor (conta com sessao iniciada) e, se
+alguem os rever, o revisor. Ver docs/DATABASE_VS_ELN.md.
+
+Leia README.md, docs/LAB_MANAGEMENT.md, docs/SHARED_SERVER.md e VALIDATION.md.
+
+BROWSER
+O PurifyLog abre no browser habitual do computador. Funciona com Chrome,
+Microsoft Edge e Firefox recentes, e com Safari 13.1 ou mais recente
+(browsers de 2020 em diante). Num browser demasiado antigo a pagina diz o
+que fazer. Para escolher o browser:
+  Windows:  START_PURIFYLOG_WINDOWS.bat --browser firefox
+  Mac:      sh START_PURIFYLOG_MAC_LINUX.sh --browser chrome
+  (nomes: chrome, edge, firefox, safari, default)
+ou defina a variavel de ambiente PURIFYLOG_BROWSER. Num Mac anterior ao
+macOS 11, o PurifyLog prefere Chrome, Firefox ou Edge se estiverem
+instalados. Se a pagina nao abrir, copie o endereco mostrado no terminal
+para qualquer um destes browsers.

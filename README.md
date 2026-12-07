@@ -21,11 +21,11 @@ The English-language interface and source are provided under the MIT Licence. Th
 - EXPERT Supplementary Sheet S2 metadata for bacterial, insect, mammalian, and cell-free expression systems, with validation and spreadsheet import/export.
 - People and record provenance, persistent UUIDs, change history, snapshots, and SHA-256 fingerprints for raw instrument files and frozen reports.
 - Structured buffer compositions, calculated yield, missing values distinct from measured zero, and data-quality checks.
-- FPLC run data from �KTA/UNICORN, Bio-Rad ChromLab, BioLogic, AIA/ANDI `.cdf`, and generic tabular files, with manual entry available.
+- FPLC run data from AKTA/UNICORN, Bio-Rad ChromLab, BioLogic, AIA/ANDI `.cdf`, and generic tabular files, with manual entry available.
 - Versioned protocols and preparation plans, including recorded deviations.
 - JSON, CSV, XLSX, and ML-oriented export with RO-Crate metadata.
 
-The Individual edition runs on the scientist's computer and uses SQLite. Lab Manager adds shared laboratory logistics such as equipment, stock, labels, and sample locations. See [Lab management](docs/LAB_MANAGEMENT.md) for edition-specific details.
+The Individual edition runs on the scientist’s computer and uses SQLite. Lab Manager adds shared laboratory logistics such as equipment, stock, labels, and sample locations. See [Lab management](docs/LAB_MANAGEMENT.md) for edition-specific details.
 
 ## Run from source
 
@@ -48,7 +48,7 @@ Run the included test suite from the source directory with:
 python -m unittest discover -s tests -v
 ```
 
-See [VALIDATION.md](VALIDATION.md) for the release's validation notes and platform limitations. Native Windows and macOS behaviour may require testing on those systems; consult that file for the recorded status.
+See [VALIDATION.md](VALIDATION.md) for the release’s validation notes and platform limitations. Native Windows and macOS behaviour may require testing on those systems; consult that file for the recorded status.
 
 ## Documentation
 
@@ -57,4 +57,3 @@ Start with [docs/README.md](docs/README.md), which describes the architecture, d
 ## Licence and citation
 
 PurifyLog is licensed under the [MIT Licence](LICENSE). See [EXPERT_ALIGNMENT.md](docs/EXPERT_ALIGNMENT.md) for the relationship to the EXPERT protein-production metadata recommendations and their publication (DOI: [10.1016/j.jbc.2026.113610](https://doi.org/10.1016/j.jbc.2026.113610)).
-
